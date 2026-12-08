@@ -54,6 +54,7 @@ const SP=[
 ];
 const HEART_AT=[5,14,28];
 const DECOR=[
+ {id:'paperumb',n:'Ô giấy của cô Vân',e:'🌂',price:0,amb:2,lv:1,gift:true,d:'Cô Vân để lại bên cửa sổ, dành cho ai cần trú mưa.'},
  {id:'lantern',n:'Đèn lồng giấy',e:'🏮',price:60,amb:1,lv:1,d:'Ánh sáng ấm treo trên trần.'},
  {id:'vase',n:'Bình hoa quầy',e:'💐',price:90,amb:1,lv:1,d:'Một bình hoa tươi trên quầy.'},
  {id:'plant',n:'Chậu cây xanh',e:'🪴',price:120,amb:1,lv:2,d:'Thêm sắc xanh cho góc tiệm.'},
@@ -90,14 +91,61 @@ const RIDDLES=[
  {id:'r10',t:'Một chút kỳ diệu từ các vì sao',need:{la:3},lv:7,r:120},
  {id:'r11',t:'Đêm trăng huyền bí',need:{la:2,diu:2,thom:2},lv:7,r:150}
 ];
+/* ====== ẢNH MINH HỌA (điền sau) ======
+   Dán đường dẫn ảnh hoặc data URI vào đây, ảnh sẽ hiện trong hộp thoại và Sổ tay khách đêm.
+   Để trống thì game dùng biểu tượng có sẵn. */
+const ART={rw:''};
+
+/* ====== TRUYỆN KHÁCH ====== */
+const STORIES={
+ rw:{id:'rw',name:'Cô Vân',pro:'cô ấy',e:'👩',title:'Người phụ nữ chờ mưa',lv:2,gift:'paperumb',
+  tea:{want:['thanh','mat']},
+  secret:t=>(t.tags.dam||0)>=2&&t.ings.includes('que'),
+  clues:{
+   umb:{e:'🌂',v:1,t:'Chiếc ô giấy gập gọn, vẫn còn khô. Cô đã đứng ngoài hiên rất lâu giữa mưa mà không mở ra.'},
+   cup:{e:'🍵',v:1,t:'Ly trà của cô chỉ vơi đúng một ngụm rồi nguội dần. Cô chưa bao giờ uống hết.'},
+   thr:{e:'🧵',v:2,t:'Trên cán ô buộc một sợi chỉ đỏ đã sờn. Nút buộc vụng về, không giống tay của cô.'},
+   note:{e:'✉️',v:3,t:'Một mảnh giấy gấp tư trong túi áo, mép đã mềm vì mở ra quá nhiều lần: “Trời mưa thì anh về. Pha giúp anh ly trà thật đậm, nhớ bỏ quế nhé.”'}
+  },
+  qs:[
+   {id:'q0',t:'“Cô đang đợi ai à?”',good:false,ans:'“Mình chỉ thích nghe tiếng mưa thôi… Trà của bạn pha ngon lắm.”'},
+   {id:'q1',t:'“Mưa lớn thế mà cô không mở ô?”',need:'umb',good:true,mem:'«Ô là để đi tiếp. Còn mình… chỉ đang đứng lại thôi.»',ans:'Cô im một lúc lâu.<br><br>“Người ấy từng bảo, ô là để đi tiếp. Còn mình… mình chỉ đang đứng lại thôi.”'},
+   {id:'q2',t:'“Sợi chỉ đỏ trên cán ô là của ai vậy?”',need:'thr',good:true,mem:'«Anh buộc để mình khỏi lạc ô giữa chợ đông. Buộc dở tệ, mà mình chưa dám tháo.»',ans:'Cô khẽ chạm vào sợi chỉ.<br><br>“Của anh ấy. Hồi đó anh buộc để mình khỏi lạc ô giữa chợ đông. Buộc dở tệ lắm… mà mình chưa dám tháo.”'},
+   {id:'q3',t:'“Trà nguội rồi, để tôi pha ly mới nhé?”',need:'cup',good:true,mem:'«Nếu uống hết, mình sẽ phải thừa nhận là buổi chờ đã xong.»',ans:'“Đừng nhé.” Cô mỉm cười rất nhẹ. “Nếu mình uống hết, hình như mình sẽ phải thừa nhận là buổi chờ đã xong.”'},
+   {id:'q4',t:'“Mảnh giấy trong túi cô… là của người ấy sao?”',need:'note',good:true,mem:'«Mình thuộc lòng từng chữ, mà vẫn không nhớ nổi vị trà anh thích.»',ans:'Cô giật mình, rồi gật đầu.<br><br>“Anh viết trước ngày đi xa. Mình đọc nhiều đến mức thuộc lòng từng chữ… vậy mà vẫn không nhớ nổi vị trà anh thích. Lạ nhỉ?”'}
+  ],
+  visits:[
+   {open:'Trời mưa rồi… may quá, mình vẫn kịp. Cho mình một ly trà gió đầu suối nhé.',
+    after:'Cảm ơn bạn. À… cho mình xin thêm một ly nữa, để ở bàn đối diện nhé. Không cần ai uống đâu.',
+    beat:'Cô nhấp đúng một ngụm rồi đặt xuống, mắt hướng ra cửa. Ly thứ hai được đặt ở chiếc bàn đối diện, nơi nhìn được con đường ngoài hiên.<br><br>“Mưa mà. Kiểu gì cũng có người ghé.”<br><br>Rồi cô cười, như vừa lỡ lời.',
+    mem:'Cô gọi trà gió đầu suối, và xin thêm một ly để trống ở bàn đối diện.'},
+   {open:'Lại mưa rồi. Chỗ cũ của mình còn trống không? Ly như lần trước nhé.',
+    after:'Cô nhấp một ngụm rồi lặng im. Ly thứ hai vẫn nguội dần ở phía đối diện.',
+    ask:true,askText:'Cô đang nhìn bạn, hình như muốn nói điều gì nhưng chưa biết bắt đầu từ đâu. Bạn muốn hỏi gì?'},
+   {open:'Mưa dai thật… hay là mình đến quá sớm nhỉ? Ly như cũ nhé.',
+    after:'Cô xoa nhẹ cán ô, ánh mắt trôi theo giọt nước trên kính.',
+    ask:true,askText:'Tiếng mưa đều đều. Có vẻ cô sẵn lòng kể thêm một chút, nếu bạn hỏi đúng điều.'},
+   {puzzle:true,
+    open:'Hôm nay mình muốn nhờ bạn một việc lạ. Mình nhớ rõ cả tiếng mưa hôm anh ấy đi, mà lại quên mất anh thích uống trà gì. Bạn pha giúp mình ly trà của anh ấy nhé? Cứ đoán cũng được.',
+    hints:['Ngon lắm… nhưng không phải vị anh ấy. Anh hay nói, trà phải đậm như đêm đông.','Gần rồi… Anh còn bỏ thêm thứ gì từ vỏ cây, ấm ấm, thơm thơm. Mình nhớ mùi, mà không nhớ tên.','Hay là… trà đen với quế? Bạn xem mảnh giấy trong túi mình xem, anh viết cả ở đó.'],
+    win:'Cô cầm ly lên, hít một hơi thật sâu. Hơi nóng phủ mờ đôi mắt cô.',
+    winBeat:'“Đúng rồi… là vị này.” Giọng cô run nhẹ. “Ngày nào anh cũng làm cả căn bếp thơm mùi quế.”<br><br>Cô đặt ly trà ấy xuống bàn đối diện, cạnh ly cũ đã nguội, rồi nói rất khẽ:<br><br>“Cảm ơn bạn. Mình nghĩ… mình nhớ được rồi.”',
+    mem:'Anh thích trà đen thật đậm, thơm mùi quế như cả căn bếp mùa đông.'},
+   {open:'Hôm nay mình không đứng ngoài hiên nữa. Ô của mình mở rồi này! Cho mình ly trà gió đầu suối nhé… lần này mình sẽ uống hết.',
+    after:'Cô uống cạn ly trà đến giọt cuối cùng, lần đầu tiên.',
+    beat:'Ly thứ hai vẫn ở đó, nhưng cô không nhìn ra cửa nữa.<br><br>“Anh ấy có về hay không, mình cũng sẽ ổn thôi. Mưa rồi cũng tạnh mà.”<br><br>Cô để chiếc ô giấy dựa bên cửa sổ. “Dành cho ai đó cần trú mưa nhé.”<br><br>Ngoài hiên, mưa nhỏ dần. Lạ thay, ly trà ở bàn đối diện… vẫn còn ấm.',
+    mem:'«Mưa rồi cũng tạnh mà.»'}
+  ]}
+};
 const GKEY='tiem-tra-dom-dom-v1';
 
 /* ====== TRẠNG THÁI ====== */
 const $=id=>document.getElementById(id);
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
-function fresh(){return{dq:null,riddles:{},pastry:{},name:'',coins:60,served:0,perfect:0,hearts:{},read:{},book:{},stock:{mat:3,que:3},decor:[],plots:[],lastDaily:'',streak:0,mailSeen:0,music:true,first:false,fireflies:0,seen:[]}}
+function fresh(){return{story:{},dq:null,riddles:{},pastry:{},name:'',coins:60,served:0,perfect:0,hearts:{},read:{},book:{},stock:{mat:3,que:3},decor:[],plots:[],lastDaily:'',streak:0,mailSeen:0,music:true,first:false,fireflies:0,seen:[]}}
 let G=fresh();
 try{const s=localStorage.getItem(GKEY);if(s)G=Object.assign(fresh(),JSON.parse(s))}catch(e){}
+G.story=G.story||{};
 let saveT=0;function save(){try{localStorage.setItem(GKEY,JSON.stringify(G))}catch(e){}}
 function lvl(){let l=1;for(let i=0;i<LEVELS.length;i++)if(G.served>=LEVELS[i])l=i+1;return l}
 function amb(){return G.decor.reduce((s,id)=>s+DECOR.find(d=>d.id===id).amb,0)}
@@ -135,6 +183,7 @@ function feasiblePairs(){
  return Object.keys(pairs).map(k=>k.split('|'));
 }
 function makeGuest(){
+ const SG=storyDue();if(SG)return makeStoryGuest(SG);
  const list=unlockedSp(),ph=NIGHT.phase;
  const w=list.map(s=>{let x=1+Math.max(0,3-(G.hearts[s.id]||0)/6);if(s.id==='owl'&&ph===2)x*=3;if(s.id==='firefly'&&ph===0)x*=3;if(s.id==='cat'&&ph>=2)x*=2;if(s.id==='deer'&&ph===3)x*=3;return x});
  let r=Math.random()*w.reduce((a,b)=>a+b,0),sp=list[0];
