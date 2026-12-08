@@ -336,10 +336,55 @@ auInit = function() {
   startForestAudio();
 };
 
-const advanceNightBeforeForest = advanceNight;
+/* Đồng hồ đêm chạy độc lập với số tách trà được phục vụ. */
+const NIGHT_PHASE_DURATION = 3 * 60 * 1000;
+if (!Number.isFinite(G.nightCycleStartedAt)) {
+  G.nightCycleStartedAt = Date.now();
+  save();
+}
+if (typeof NIGHT.worldSlot !== 'number') NIGHT.worldSlot = -1;
+
+function rainForWorldSlot(slot) {
+  if (slot <= 0) return false;
+  const seed = (Math.imul(slot + 3, 1664525) + 1013904223) >>> 0;
+  return seed % 100 < 26;
+}
+
+function updateWorldClock(silent) {
+  const elapsed = Math.max(0, Date.now() - G.nightCycleStartedAt);
+  const slot = Math.floor(elapsed / NIGHT_PHASE_DURATION);
+  if (slot === NIGHT.worldSlot) {
+    updateForestAudio();
+    return;
+  }
+
+  const previousPhase = NIGHT.phase;
+  const previousRain = NIGHT.rain;
+  NIGHT.worldSlot = slot;
+  NIGHT.n = slot;
+  NIGHT.phase = slot % 4;
+  NIGHT.rain = rainForWorldSlot(slot);
+
+  if (!silent && previousPhase !== NIGHT.phase) {
+    toast('🌙 ' + PHN[NIGHT.phase] + ' đã tới');
+  }
+  if (!silent && previousRain !== NIGHT.rain) {
+    toast(NIGHT.rain ? '🌧️ Mưa rừng bắt đầu rơi' : '🌫️ Mưa đã tạnh, sương đọng trên lá');
+  }
+  if (!silent && previousPhase !== NIGHT.phase && Math.random() < 0.22) {
+    NIGHT.star = 14;
+    toast('🌠 Sao băng! Chạm vào cửa sổ để ước một điều');
+  }
+
+  if (previousRain !== NIGHT.rain) syncRain();
+  else updateForestAudio();
+
+  uiTop();
+  save();
+}
+
 advanceNight = function() {
-  advanceNightBeforeForest();
-  updateForestAudio();
+  updateWorldClock(false);
 };
 
 syncRain = function() {
@@ -350,7 +395,13 @@ syncRain = function() {
   updateForestAudio();
 };
 
-document.addEventListener('visibilitychange', updateForestAudio);
+document.addEventListener('visibilitychange', function() {
+  if (!document.hidden) updateWorldClock(false);
+  updateForestAudio();
+});
+
+updateWorldClock(true);
+setInterval(function() { updateWorldClock(false); }, 12000);
 
 /* Khi đã phát hiện Vỏ Nghe Mưa, đôi lúc có một ánh rung rất khẽ sau mưa. */
 const drawBeforeForest = draw;
