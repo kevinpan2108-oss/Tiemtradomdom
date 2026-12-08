@@ -38,6 +38,9 @@ const INGS={
  chanh:{n:'Chanh',e:'🍋',c:'#f2e36a',tags:{thanh:2,mat:1},lv:3,price:10,grow:90},
  sao:{n:'Sao đêm',e:'✨',c:'#9fb7ff',tags:{la:3,thom:1},lv:7,price:30,grow:240}
 };
+const CUPS={s:{n:'Chén nhỏ',ml:100,sz:44},m:{n:'Ly vừa',ml:200,sz:56},l:{n:'Ly lớn',ml:300,sz:70}};
+const DOSE={den:2,xanh:1.5,cuc:2,nhai:2,trang:2,olong:2.5,phonhi:2.5};
+function idealDose(base,cup){return Math.max(1,Math.round((DOSE[base]||2)*CUPS[cup||'m'].ml/100))}
 const POETIC={
  'den|mat,que':'Chạng vạng ấm','den|mat':'Mật đêm','xanh|bac,dao':'Sương mai mát','cuc|mat,oai':'Giấc ngủ vàng','cuc|oai':'Cánh đồng tím',
  'olong|dao,hong':'Hồng đào cổ tích','xanh|dao':'Nắng đào','den|gung,que':'Lửa lò sưởi','xanh|bac':'Gió đầu suối','cuc|hong':'Vườn hoa thì thầm',
@@ -79,7 +82,7 @@ const PHC=[{a:'#3b2a63',b:'#e7826e',star:.3,tint:'rgba(255,140,90,.10)'},{a:'#09
 const NIGHT={n:0,phase:0,rain:false,star:0};
 const DQPOOL=[
  {id:'serve',t:'Phục vụ {n} vị khách',n:[4,6,8],r:30},{id:'perfect',t:'Rót trà hoàn hảo {n} lần',n:[2,3,4],r:35},
- {id:'newtea',t:'Khám phá {n} vị trà mới',n:[1,2],r:40},{id:'harvest',t:'Thu hoạch vườn {n} lần',n:[1,2],r:30},
+ {id:'newtea',t:'Khám phá {n} vị trà mới',n:[1,2],r:40},
  {id:'ff',t:'Bắt {n} chú đom đóm',n:[8,12],r:25},{id:'bake',t:'Nướng {n} chiếc bánh',n:[2,3],r:35},
  {id:'fav',t:'Pha đúng món yêu thích cho {n} bạn',n:[1],r:45},{id:'golden',t:'Pha {n} ly trà tinh túy',n:[1,2],r:45},{id:'hearts',t:'Nhận {n} trái tim từ khách',n:[8,12],r:30}
 ];
@@ -149,20 +152,22 @@ const WATERS={
  suong:{n:'Sương mai',e:'🌫️',lv:3,tags:{thanh:1},d:'Thêm vị thanh nhẹ.'}
 };
 const BTEMP={};for(const k in BASES){const B=BASES[k];BTEMP[k]=[Math.round((B.t[0]+B.t[1])/2),(B.m[0]+B.m[1])]}
-const INGTW={mat:[0,0],que:[2,1],oai:[-2,0],bac:[-5,-1],dao:[-3,0],gung:[3,2],hong:[-3,-1],sao:[0,1],sua:[0,0],chanh:[0,0]};
+const INGTW={};for(const k in INGS)INGTW[k]=[0,0];
 function hashStr(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
 function idealOf(base,ings){
  const key=base+'|'+ings.slice().sort().join(','),h=hashStr(key);
  let t=BTEMP[base][0],s=BTEMP[base][1];
  for(const i of ings){t+=INGTW[i][0];s+=INGTW[i][1]}
  return{t:Math.round(t),s:Math.max(2.5,Math.round(s*2)/2)}}
-function brewQ(base,ings,temp,steep,rinsed){
+function brewQ(base,ings,temp,steep,rinsed,dd){
  const e=idealOf(base,ings),dt=temp-e.t,ds=steep-e.s;
  const tq=Math.max(0,1-Math.max(0,Math.abs(dt)-3)/14),sq=Math.max(0,1-Math.max(0,Math.abs(ds)-.7)/(e.s*.6+1));
  const fb=[];
  if(Math.abs(dt)>3)fb.push(dt>0?'nước hơi nóng, vị gắt':'nước hơi nguội, vị nhạt');
  if(Math.abs(ds)>.7)fb.push(ds>0?'ủ hơi lâu, đắng chát':'ủ hơi non, chưa ra vị');
- let Q=tq*.5+sq*.5;if(BASES[base].rinse&&!rinsed){Q=Math.max(0,Q-.12);fb.push('chưa tráng trà, còn vị bụi')}
+ const ad=dd==null?0:Math.abs(dd),dq=ad===0?1:ad===1?.82:ad===2?.55:.3;
+ if(dd>0)fb.push('lá trà hơi nhiều, nước đậm và chát');if(dd<0)fb.push('lá trà hơi ít, vị nhạt');
+ let Q=dd==null?tq*.5+sq*.5:tq*.35+sq*.35+dq*.3;if(BASES[base].rinse&&!rinsed){Q=Math.max(0,Q-.12);fb.push('chưa tráng trà, còn vị bụi')}
  return{Q,fb,e}}
 const GKEY='tiem-tra-dom-dom-v1';
 
@@ -231,15 +236,16 @@ function makeGuest(){
   var okc=combos().some(c=>scoreTea({want,th,avoid,base},c)===3);
  }while(!okc&&tries<60);
  if(!okc){want=rnd(feasiblePairs());th={};avoid=null;base=null}
+ const cup=!base&&L>=2&&Math.random()<.4?rnd(['s','l']):null;
  const ps=PASTRY.filter(x=>x.lv<=lvl()),pastry=lvl()>=2&&ps.length&&Math.random()<.4?rnd(ps):null;
  const P=t=>(th[t]?'thật ':'')+TAGP[t];
  let body;
  if(want.length===1)body=rnd(['Cho mình một ly trà '+P(want[0])+' nhé.','Mình muốn thứ gì đó '+P(want[0])+'.','Trà '+P(want[0])+' được không bạn?']);
  else if(want.length===2)body=rnd(['Cho mình một ly trà '+P(want[0])+' và '+P(want[1])+' nhé.','Hôm nay mình muốn thứ gì đó '+P(want[0])+', '+P(want[1])+'.','Trà '+P(want[0])+', '+P(want[1])+' được không bạn?','Mình đang thèm vị '+P(want[0])+' mà '+P(want[1])+' lắm.']);
  else body='Hôm nay mình kén một chút: trà '+P(want[0])+', '+P(want[1])+' và '+P(want[2])+' nhé.';
- const text=sp.pre+body+(avoid?' Mà đừng quá '+TAGN[avoid]+' nhé.':'')+(base?' Cho mình loại '+BASES[base].n.toLowerCase()+' nhé.':'')+(vip?' (Bạn thân nên mình hơi kén 😄)':'');
+ const text=sp.pre+body+(avoid?' Mà đừng quá '+TAGN[avoid]+' nhé.':'')+(base?' Cho mình loại '+BASES[base].n.toLowerCase()+' nhé.':'')+(cup?' Cho mình '+CUPS[cup].n.toLowerCase()+' nhé.':'')+(vip?' (Bạn thân nên mình hơi kén 😄)':'');
  const speed=1.8+Math.random()*1.0,z0=.5+Math.random()*.22;
- return{sp,want,th,base,vip,avoid,pastry,pdone:false,text,x:-1.2,state:'in',t:0,react:'',bob:Math.random()*6,speed,zone:[z0,z0+.17+Math.random()*.1]};
+ return{sp,want,th,base,cup,vip,avoid,pastry,pdone:false,text,x:-1.2,state:'in',t:0,react:'',bob:Math.random()*6,speed,zone:[z0,z0+.17+Math.random()*.1]};
 }
 function scoreTea(g,tea){
  const w=g.want,th=g.th||{},n=w.length,v=t=>tea.tags[t]||0;
@@ -250,10 +256,12 @@ function scoreTea(g,tea){
  else st=(n===3&&sat===2)?2:1;
  if(g.avoid&&v(g.avoid)>0)st=Math.max(0,st-1);
  if(g.base&&tea.base!==g.base)st=Math.min(st,1);
+ if(g.cup&&tea.cup&&tea.cup!==g.cup)st=Math.min(st,2);
  return st}
 function whyText(g,tea){
  const th=g.th||{},v=t=>tea.tags[t]||0,out=[];
  for(const t of g.want){const need=th[t]||1;if(v(t)<need)out.push(v(t)?'vị '+TAGN[t]+' còn nhạt (cần '+need+', có '+v(t)+')':'thiếu vị '+TAGN[t])}
+ if(g.cup&&tea.cup&&tea.cup!==g.cup)out.push('khách muốn '+CUPS[g.cup].n.toLowerCase());
  if(g.base&&tea.base!==g.base)out.push('khách muốn đúng loại '+BASES[g.base].n.toLowerCase());
  if(g.avoid&&v(g.avoid)>0)out.push('có vị '+TAGN[g.avoid]+' mà khách không thích');
  if(!out.length&&scoreTea(g,tea)<3)out.push('đủ vị rồi, nhưng chưa đậm — thêm nguyên liệu cùng vị hoặc pha thật chuẩn');

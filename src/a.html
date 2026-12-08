@@ -52,7 +52,7 @@ h1,h2,h3,.fr{font-family:'Fredoka','Nunito',system-ui,sans-serif;font-weight:600
 #pourFill{position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(255,255,255,.35)}
 #zone{position:absolute;top:0;bottom:0;background:rgba(120,255,190,.38);border-left:2px solid rgba(255,255,255,.7);border-right:2px solid rgba(255,255,255,.7)}
 #pour span{position:relative}
-#nav{flex:none;display:grid;grid-template-columns:repeat(6,1fr);padding:4px var(--sr) var(--sb) var(--sl);background:#150f24;border-top:1px solid var(--line)}
+#nav{flex:none;display:grid;grid-template-columns:repeat(4,1fr);padding:4px var(--sr) var(--sb) var(--sl);background:#150f24;border-top:1px solid var(--line)}
 #nav button{padding:6px 0 3px;font-size:10px;color:var(--mut);position:relative}
 #nav .ni{display:block;font-size:21px;margin-bottom:1px}
 #nav .bd{position:absolute;top:2px;left:calc(50% + 8px);min-width:16px;height:16px;border-radius:8px;background:var(--rose);color:#40101f;font-size:10px;display:grid;place-items:center;padding:0 4px}
@@ -136,6 +136,29 @@ h1,h2,h3,.fr{font-family:'Fredoka','Nunito',system-ui,sans-serif;font-weight:600
 #taste b.want{background:rgba(143,227,200,.22);color:var(--mint)}
 #taste b.miss{background:rgba(255,160,140,.18);color:#ffb3a6}
 #bubble .tg span.ok{background:#bfe9c9;color:#1f5a33}
+#steps{display:flex;justify-content:center;gap:7px;margin:0 0 6px}
+#steps i{width:27px;height:27px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:13px;background:rgba(255,255,255,.07);color:var(--mut)}
+#steps i.on{background:var(--amber);color:#3a2410;box-shadow:0 0 0 3px rgba(255,196,107,.28)}
+#steps i.done{background:rgba(143,227,200,.22);color:var(--mint);font-weight:800}
+#stepHead{display:flex;align-items:center;gap:8px;margin-bottom:4px;min-height:30px}
+#stepBack{flex:none;width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.09);font-size:20px;line-height:1;color:var(--fg)}
+#stepTitle{flex:1;font-weight:800;font-size:15px;font-family:'Fredoka',sans-serif}
+#quick{width:auto;height:30px;border-radius:15px;padding:0 12px;font-size:12.5px;font-weight:800;color:#4a3410;box-shadow:0 3px 0 #b88a1e}
+#stepBody{min-height:88px}
+.stepNote{text-align:center;color:var(--mut);font-size:12.5px;padding:10px 0}
+.cups{display:flex;gap:10px;justify-content:center;align-items:flex-end}
+.cupc{flex:1;max-width:112px;padding:8px 4px 7px;border-radius:16px;background:var(--card);border:1.5px solid transparent;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
+.cupc b{display:block;font-size:12.5px}.cupc small{color:var(--mut);font-size:11px}
+.cupc.sel{border-color:var(--amber)}
+.dose{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:2px}
+.dose button{width:48px;height:38px;border-radius:12px;background:var(--card);font-size:22px;font-weight:800;color:var(--fg)}
+.dose button:active{background:rgba(255,196,107,.25)}
+.dose .dv{min-width:150px;text-align:center}.dose .dv b{font-size:16px}.dose .dv small{display:block;color:var(--mut);font-size:11px}
+.gauge{position:relative;height:26px;border-radius:13px;background:rgba(255,255,255,.08);overflow:hidden;margin:8px 0 4px}
+.gauge .f{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,#ffb36b,#ff6a4a)}
+.gauge.st .f{background:linear-gradient(90deg,#8fe3c8,#e3c87a)}
+.gauge .z{position:absolute;top:1px;bottom:1px;background:rgba(143,227,200,.3);border:1.5px solid var(--mint);border-radius:8px;display:none}
+.gauge .v{position:absolute;inset:0;display:grid;place-items:center;font-weight:800;font-size:13px;text-shadow:0 1px 2px rgba(0,0,0,.6)}
 </style>
 <div id="app">
  <div id="top">
@@ -147,11 +170,12 @@ h1,h2,h3,.fr{font-family:'Fredoka','Nunito',system-ui,sans-serif;font-weight:600
  <div id="scene"><canvas id="cv"></canvas><div id="bubble"></div><div id="toasts"></div><button id="talkBtn" class="btn" hidden>Tiếp tục</button></div>
  <div id="brew">
   <div id="hintLine"></div>
-  <div id="teaUI"><div class="lab">Lá trà</div><div class="chips" id="bases"></div>
-  <div class="lab">Nguyên liệu (chọn tối đa 2)</div><div class="chips" id="ings"></div>
-  <div class="lab">Nước</div><div class="chips" id="waters"></div>
-  <div id="taste"></div>
-  <div id="pourRow"><div id="cupBox"></div><button id="rinse" hidden title="Tráng trà">🫖</button><button id="quick" hidden title="Pha nhanh theo công thức đã nhớ">⚡</button><button id="pour"><div id="pourFill"></div><div id="zone"></div><span id="pourTxt">Giữ để rót trà</span></button></div></div>
+  <div id="teaUI">
+   <div id="steps"></div>
+   <div id="stepHead"><button id="stepBack" aria-label="Quay lại" hidden>‹</button><div id="stepTitle"></div><button id="quick" hidden>⚡ Pha nhanh</button></div>
+   <div id="stepBody"></div>
+   <div id="taste"></div>
+   <div id="pourRow"><div id="cupBox"></div><button id="rinse" hidden title="Tráng trà">🫖</button><button id="pour"><div id="pourFill"></div><div id="zone"></div><span id="pourTxt">Giữ để rót trà</span></button></div></div>
   <div id="bake" hidden>
    <div class="lab">Lò bánh nhỏ</div><div class="chips" id="bakeChips"></div>
    <div class="lab">Lửa lò</div><div id="ovenBar"><div id="ovenFill"></div><div id="ovenZone"></div></div>
@@ -160,11 +184,9 @@ h1,h2,h3,.fr{font-family:'Fredoka','Nunito',system-ui,sans-serif;font-weight:600
  </div>
  <div id="nav">
   <button data-s="book"><span class="ni">📖</span>Sổ trà</button>
-  <button data-s="garden"><span class="ni">🌱</span>Vườn<i class="bd" id="bdGarden" hidden></i></button>
   <button data-s="shop"><span class="ni">🛍️</span>Tiệm</button>
   <button data-s="friends"><span class="ni">💞</span>Bạn bè<i class="bd" id="bdFr" hidden></i></button>
   <button data-s="quest"><span class="ni">🎯</span>Nhiệm vụ<i class="bd" id="bdQ" hidden></i></button>
-  <button data-s="mail"><span class="ni">💌</span>Thư<i class="bd" id="bdMail" hidden></i></button>
  </div>
  <div id="sheetWrap" hidden><div id="sheet"><div id="sheetHead"><h2 id="sheetTitle"></h2><button class="ib" id="sheetX" aria-label="Đóng">✕</button></div><div id="sheetBody"></div></div></div>
  <div id="dlgWrap" hidden></div>
