@@ -210,18 +210,42 @@ function makeGuest(){
  let r=Math.random()*w.reduce((a,b)=>a+b,0),sp=list[0];
  for(let i=0;i<list.length;i++){r-=w[i];if(r<=0){sp=list[i];break}}
  if(guest&&guest.sp===sp&&list.length>1&&Math.random()<.6)sp=rnd(list.filter(s=>s!==guest.sp));
- const pair=rnd(feasiblePairs());
- let avoid=null;
- if(lvl()>=3&&Math.random()<.4){const opts=Object.keys(TAGN).filter(t=>!pair.includes(t)&&combos().some(c=>(c.tags[pair[0]]||0)>0&&(c.tags[pair[1]]||0)>0&&c.tags[pair[0]]+c.tags[pair[1]]>=4&&!c.tags[t]));if(opts.length)avoid=rnd(opts)}
+ const L=lvl(),hs=G.hearts[sp.id]||0;
+ let n=L<=1?1:L===2?(Math.random()<.3?2:1):L<=4?2:(Math.random()<.4?3:2);
+ if(hs>=14&&n<3&&Math.random()<.5)n++;
+ const vip=hs>=14&&n>=2&&Math.random()<.5;
+ const pStrong=L>=5?(L>=7?.45:.3):0,pAvoid=L>=3?(L>=7?.55:.4):0;
+ let want,th,avoid=null,tries=0;
+ do{
+  want=[];const tg=Object.keys(TAGN);while(want.length<n){const t=rnd(tg);if(!want.includes(t))want.push(t)}
+  th={};if(n<=2&&Math.random()<pStrong){th[want[0]]=3}
+  avoid=null;if(Math.random()<pAvoid){const o=Object.keys(TAGN).filter(t=>!want.includes(t));avoid=rnd(o)}
+  tries++;
+  var okc=combos().some(c=>scoreTea({want,th,avoid},c)===3);
+ }while(!okc&&tries<60);
+ if(!okc){want=rnd(feasiblePairs());th={};avoid=null}
  const ps=PASTRY.filter(x=>x.lv<=lvl()),pastry=lvl()>=2&&ps.length&&Math.random()<.4?rnd(ps):null;
- const tpl=[(a,b)=>'Cho mình một ly trà '+TAGP[a]+' và '+TAGP[b]+' nhé.',(a,b)=>'Hôm nay mình muốn thứ gì đó '+TAGP[a]+', '+TAGP[b]+'.',(a,b)=>'Trà '+TAGP[a]+', '+TAGP[b]+' được không bạn?',(a,b)=>'Mình đang thèm vị '+TAGP[a]+' mà '+TAGP[b]+' lắm.'];
- const text=sp.pre+rnd(tpl)(pair[0],pair[1])+(avoid?' Mà đừng quá '+TAGN[avoid]+' nhé.':'');
+ const P=t=>(th[t]?'thật ':'')+TAGP[t];
+ let body;
+ if(want.length===1)body=rnd(['Cho mình một ly trà '+P(want[0])+' nhé.','Mình muốn thứ gì đó '+P(want[0])+'.','Trà '+P(want[0])+' được không bạn?']);
+ else if(want.length===2)body=rnd(['Cho mình một ly trà '+P(want[0])+' và '+P(want[1])+' nhé.','Hôm nay mình muốn thứ gì đó '+P(want[0])+', '+P(want[1])+'.','Trà '+P(want[0])+', '+P(want[1])+' được không bạn?','Mình đang thèm vị '+P(want[0])+' mà '+P(want[1])+' lắm.']);
+ else body='Hôm nay mình kén một chút: trà '+P(want[0])+', '+P(want[1])+' và '+P(want[2])+' nhé.';
+ const text=sp.pre+body+(avoid?' Mà đừng quá '+TAGN[avoid]+' nhé.':'')+(vip?' (Bạn thân nên mình hơi kén 😄)':'');
  const speed=1.8+Math.random()*1.0,z0=.5+Math.random()*.22;
- return{sp,want:pair,avoid,pastry,pdone:false,text,x:-1.2,state:'in',t:0,react:'',bob:Math.random()*6,speed,zone:[z0,z0+.17+Math.random()*.1]};
+ return{sp,want,th,vip,avoid,pastry,pdone:false,text,x:-1.2,state:'in',t:0,react:'',bob:Math.random()*6,speed,zone:[z0,z0+.17+Math.random()*.1]};
 }
 function scoreTea(g,tea){
- const a=tea.tags[g.want[0]]||0,b=tea.tags[g.want[1]]||0;
- let st=0;if(a>0&&b>0)st=a+b>=4?3:2;else if(a>0||b>0)st=1;
- if(g.avoid&&(tea.tags[g.avoid]||0)>0)st=Math.max(0,st-1);
- return st;
-}
+ const w=g.want,th=g.th||{},n=w.length,v=t=>tea.tags[t]||0;
+ const sat=w.filter(t=>v(t)>=(th[t]||1)).length,part=w.filter(t=>v(t)>0).length;
+ let st;
+ if(sat===n){const sum=w.reduce((s,t)=>s+v(t),0);st=sum>=n*2||Object.keys(th).length&&sum>=n*2-1?3:2}
+ else if(part===0)st=0;
+ else st=(n===3&&sat===2)?2:1;
+ if(g.avoid&&v(g.avoid)>0)st=Math.max(0,st-1);
+ return st}
+function whyText(g,tea){
+ const th=g.th||{},v=t=>tea.tags[t]||0,out=[];
+ for(const t of g.want){const need=th[t]||1;if(v(t)<need)out.push(v(t)?'vị '+TAGN[t]+' còn nhạt (cần '+need+', có '+v(t)+')':'thiếu vị '+TAGN[t])}
+ if(g.avoid&&v(g.avoid)>0)out.push('có vị '+TAGN[g.avoid]+' mà khách không thích');
+ if(!out.length&&scoreTea(g,tea)<3)out.push('đủ vị rồi, nhưng chưa đậm — thêm nguyên liệu cùng vị hoặc pha thật chuẩn');
+ return out.join('; ')}

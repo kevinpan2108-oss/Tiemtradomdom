@@ -60,9 +60,9 @@ function updTaste(){
  const t=teaOf(sel.base,sel.ings),W=WATERS[sel.water||'suoi'];for(const k in W.tags)t.tags[k]=(t.tags[k]||0)+W.tags[k];
  const want=guest.want&&!guest.hideTags?guest.want:[];
  const ks=Object.keys(t.tags).sort((x,y)=>t.tags[y]-t.tags[x]);
- for(const w of want)if((t.tags[w]||0)>0){const s=document.querySelector('#bubble .tg span[data-t="'+w+'"]');if(s)s.classList.add('ok')}
+ for(const w of want)if((t.tags[w]||0)>=((guest.th||{})[w]||1)){const s=document.querySelector('#bubble .tg span[data-t="'+w+'"]');if(s)s.classList.add('ok')}
  let h='Vị trong ly: '+ks.map(k=>'<b class="'+(want.includes(k)?'want':'')+'">'+TAGN[k]+' '+t.tags[k]+'</b>').join('');
- if(want.length){const miss=want.filter(w=>!(t.tags[w]>0));if(miss.length)h+=' · còn thiếu: '+miss.map(m=>'<b class="miss">'+TAGN[m]+'</b>').join('');else{const st=scoreTea(guest,t);h+=' · '+'★'.repeat(st)+'☆'.repeat(3-st)}}
+ if(want.length){const miss=want.filter(w=>!(t.tags[w]>=((guest.th||{})[w]||1)));if(miss.length)h+=' · còn thiếu: '+miss.map(m=>'<b class="miss">'+(guest.th&&guest.th[m]?'thật ':'')+TAGN[m]+'</b>').join('');else{const st=scoreTea(guest,t);h+=' · '+'★'.repeat(st)+'☆'.repeat(3-st)+(st<3&&!(guest.avoid&&(t.tags[guest.avoid]||0)>0)?' (thêm cho đậm)':'')+(guest.avoid&&(t.tags[guest.avoid]||0)>0?' · <b class="miss">có '+TAGN[guest.avoid]+'!</b>':'')}}
  el.innerHTML=h}
 $('bases').addEventListener('click',e=>{const b=e.target.closest('[data-b]');if(!b)return;const k=b.dataset.b;if(BASES[k].lv>lvl()){toast('Mở khóa ở cấp '+BASES[k].lv);return}sel.base=sel.base===k?null:k;SFX.tap();resetBrew();renderBrew()});
 $('ings').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;const k=b.dataset.i;if(INGS[k].lv>lvl()){toast('Mở khóa ở cấp '+INGS[k].lv);return}
@@ -124,8 +124,9 @@ function serve(q){
 function finishServe(){
  const g=guest,tea=g.tea,stars=scoreTea(g,tea),fav=tea.key===FAV[g.sp.id];
  const lv0=lvl();
- let coin=10+stars*8+(g.q==='perfect'?8:g.q==='good'?3:0)+(fav?15:0);coin=Math.round(coin*(1+amb()*.04)*(NIGHT.rain?1.1:1)*(.8+(g.bq==null?.75:g.bq)*.5));
- const hr=Math.max(1,stars+(fav?3:0)+(g.q==='perfect'?1:0));
+ if(stars>=3)G.combo=(G.combo||0)+1;else if(stars<=1)G.combo=0;const cb=Math.min(G.combo||0,5);
+ let coin=10+stars*8+(g.q==='perfect'?8:g.q==='good'?3:0)+(fav?15:0);coin=Math.round(coin*(1+cb*.1)*(g.vip?1.4:1)*(1+amb()*.04)*(NIGHT.rain?1.1:1)*(.8+(g.bq==null?.75:g.bq)*.5));
+ const hr=Math.max(1,stars+(fav?3:0)+(g.q==='perfect'?1:0)+(g.vip&&stars>=2?1:0));
  const h0=G.hearts[g.sp.id]||0;G.hearts[g.sp.id]=h0+hr;
  G.served++;if(g.q==='perfect')G.perfect++;bump('serve');if(g.q==='perfect')bump('perfect');bump('hearts',hr);if(fav)bump('fav');
  const isNew=!G.book[tea.key];G.book[tea.key]=(G.book[tea.key]||0)+1;if(isNew){coin+=20;bump('newtea')}
@@ -136,6 +137,8 @@ function finishServe(){
  g.state='react';g.t=0;SFX.coin();SFX.heart();
  for(let i=0;i<5+stars*3;i++)parts.push({x:W*.5+(Math.random()-.5)*60,y:H*.4,vx:(Math.random()-.5)*60,vy:-30-Math.random()*50,l:1.4,ch:stars>=2||fav?'💖':'✨'});
  toast('+'+coin+' xu'+(g.q==='perfect'?' · Rót hoàn hảo!':'')+(g.bq>=.88?' · Trà tinh túy!':'')+(isNew?' · Vị trà mới!':''));
+ if(stars>=3&&cb>=2)setTimeout(()=>toast('🔥 Chuỗi '+cb+' ly hoàn hảo: +'+cb*10+'% xu'),300);
+ if(!g.story&&stars<3){const wy=whyText(g,tea);if(wy)setTimeout(()=>toast('💡 '+wy),1300)}
  if(isNew)setTimeout(()=>toast('Đã thêm "'+tea.name+'" vào sổ trà'),500);
  for(let i=0;i<3;i++)if(!g.story&&h0<HEART_AT[i]&&G.hearts[g.sp.id]>=HEART_AT[i]){const sp=g.sp;setTimeout(()=>{toast(sp.n+' có một câu chuyện mới!');SFX.level()},1100);addCoins(15)}
  if(g.story)storyServe(g);
@@ -148,11 +151,12 @@ function levelUp(){
  const gift=40*l;addCoins(gift);const ing=rnd(availIngs());G.stock[ing]=(G.stock[ing]||0)+3;SFX.level();
  let h='<h1>Lên cấp '+l+'!</h1><p>'+LVN[l-1]+'</p>';
  const li=[];ns.forEach(s=>li.push(s.e+' Khách mới: '+s.n));nb.forEach(k=>li.push(BASES[k].e+' Lá trà mới: '+BASES[k].n));ni.forEach(k=>li.push(INGS[k].e+' Nguyên liệu mới: '+INGS[k].n));
+ const NT={2:'🎯 Thỉnh thoảng khách gọi 2 vị',3:'🎯 Khách gọi 2 vị, có người kị một vị nào đó',5:'🎯 Có khách muốn vị thật đậm (cần phối nguyên liệu cùng vị)',7:'🎯 Khách kén hơn: có thể gọi tới 3 vị'};if(NT[l])li.push(NT[l]);
  if(l===3||l===5||l===7)li.push('🌱 Thêm một ô trong vườn');
  h+='<p>'+(li.join('<br>')||'Tiệm ngày càng ấm cúng hơn.')+'</p><p>Quà: +'+gift+' xu và 3 '+INGS[ing].n.toLowerCase()+'</p>';
  dialog(h,[{t:'Tuyệt quá',f:()=>{renderBrew();uiTop();save()}}]);
 }
-function showBubble(text,tags,name,avoid){const b=$('bubble');b.innerHTML=(name?'<div class="nm">'+name+'</div>':'')+text+(tags?'<div class="tg">'+tags.map(t=>'<span data-t="'+t+'">'+TAGN[t]+'</span>').join('')+(avoid?'<span class="av">không '+TAGN[avoid]+'</span>':'')+'</div>':'');b.style.fontSize=text.length>70?'12.5px':'';b.style.maxWidth=text.length>70?'92%':'';b.classList.add('on')}
+function showBubble(text,tags,name,avoid,th){th=th||{};const b=$('bubble');b.innerHTML=(name?'<div class="nm">'+name+'</div>':'')+text+(tags?'<div class="tg">'+tags.map(t=>'<span data-t="'+t+'">'+(th[t]?'thật ':'')+TAGN[t]+'</span>').join('')+(avoid?'<span class="av">không '+TAGN[avoid]+'</span>':'')+'</div>':'');b.style.fontSize=text.length>70?'12.5px':'';b.style.maxWidth=text.length>70?'92%':'';b.classList.add('on')}
 function hideBubble(){$('bubble').classList.remove('on')}
 
 /* ====== SHEETS ====== */
@@ -285,7 +289,7 @@ function draw(t,dt){
  // khách
  const sz=Math.min(W*.42,160);
  if(guest){const gg=guest;gg.t+=dt;
-  if(gg.state==='in'){gg.x+=(0-gg.x)*Math.min(1,dt*3.2);if(Math.abs(gg.x)<.02){gg.x=0;gg.state='order';ZONE=gg.zone;$('zone').style.left=ZONE[0]*100+'%';$('zone').style.width=(ZONE[1]-ZONE[0])*100+'%';showBubble(gg.text,gg.hideTags?null:gg.want,gg.sp.n,gg.avoid);resetBrew();updCup();storyArrive(gg)}}
+  if(gg.state==='in'){gg.x+=(0-gg.x)*Math.min(1,dt*3.2);if(Math.abs(gg.x)<.02){gg.x=0;gg.state='order';ZONE=gg.zone;$('zone').style.left=ZONE[0]*100+'%';$('zone').style.width=(ZONE[1]-ZONE[0])*100+'%';showBubble(gg.text,gg.hideTags?null:gg.want,gg.sp.n,gg.avoid,gg.th);resetBrew();updCup();storyArrive(gg)}}
   else if(gg.state==='serve'&&gg.t>1.1)finishServe();
   else if(gg.state==='react'&&gg.t>(gg.pastry&&!gg.pdone?1.6:2.4)){if(gg.pastry&&!gg.pdone)startPastry();else{gg.state='out';hideBubble()}}
   else if(gg.state==='out'){gg.x+=dt*1.1;if(gg.x>1.3){guest=null;nextAt=t+2.2;updCup()}}
