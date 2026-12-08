@@ -1,0 +1,141 @@
+<title>Tiệm Trà Đom Đóm</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#10142a;--bg2:#1b1f3d;--panel:rgba(36,28,52,.9);--card:rgba(255,236,208,.07);--line:rgba(255,214,160,.2);--fg:#fff1dc;--mut:#c9b8d6;--amber:#ffc46b;--amber2:#ff9d4d;--rose:#ff9eb8;--mint:#8fe3c8;--lav:#b79be0;color-scheme:dark;
+ --sl:max(14px,env(safe-area-inset-left,0px));--sr:max(14px,env(safe-area-inset-right,0px));--st:max(10px,env(safe-area-inset-top,0px));--sb:max(8px,env(safe-area-inset-bottom,0px))}
+[hidden]{display:none!important}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--fg);font-family:'Nunito',system-ui,-apple-system,'Segoe UI',sans-serif;font-weight:700}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+#app{position:fixed;inset:0;max-width:520px;margin:0 auto;display:flex;flex-direction:column;background:linear-gradient(#1d1a38,#120f22);overflow:hidden;touch-action:manipulation}
+@media (min-width:521px){#app{border-left:1px solid var(--line);border-right:1px solid var(--line)}}
+h1,h2,h3,.fr{font-family:'Fredoka','Nunito',system-ui,sans-serif;font-weight:600;margin:0}
+#top{padding:var(--st) var(--sr) 6px var(--sl);display:flex;align-items:center;gap:8px;flex:none}
+#shopName{font-size:15px;line-height:1.1;min-width:0}
+#shopName small{display:block;color:var(--mut);font-size:11px;font-family:'Nunito',sans-serif;font-weight:700}
+#lv{flex:1;min-width:0}
+#xp{height:5px;border-radius:3px;background:rgba(255,255,255,.1);margin-top:4px;overflow:hidden}
+#xp b{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--amber),var(--rose));transition:width .4s}
+.pill{display:flex;align-items:center;gap:5px;padding:6px 11px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:14px;font-variant-numeric:tabular-nums}
+.ib{width:36px;height:36px;border-radius:50%;background:var(--card);border:1px solid var(--line);display:grid;place-items:center;font-size:17px}
+#scene{position:relative;flex:1;min-height:150px;overflow:hidden}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+#bubble{position:absolute;left:50%;top:7%;transform:translateX(-50%) scale(.9);max-width:86%;padding:10px 14px;border-radius:18px;background:#fff6e6;color:#3b2a2f;font-size:14px;line-height:1.35;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.35);opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;z-index:2}
+#bubble.on{opacity:1;transform:translateX(-50%) scale(1)}
+#bubble:after{content:"";position:absolute;left:50%;bottom:-8px;margin-left:-8px;border:8px solid transparent;border-top-color:#fff6e6;border-bottom:0}
+#bubble .tg{display:flex;gap:5px;justify-content:center;margin-top:6px;flex-wrap:wrap}
+#bubble .tg span{background:#ffd9a0;color:#5a3320;border-radius:999px;padding:1px 9px;font-size:12px}
+#bubble .nm{font-size:11px;color:#9a6c5a;margin-bottom:2px}
+#toasts{position:absolute;left:0;right:0;top:6px;display:flex;flex-direction:column;align-items:center;gap:5px;pointer-events:none;z-index:3}
+.toast{padding:6px 13px;border-radius:999px;background:rgba(20,14,34,.88);border:1px solid var(--line);font-size:13px;animation:tst 2.8s forwards}
+@keyframes tst{0%{opacity:0;transform:translateY(-8px)}10%{opacity:1;transform:none}85%{opacity:1}100%{opacity:0}}
+#brew{flex:none;padding:10px var(--sr) 8px var(--sl);background:linear-gradient(#2a2038,#1e1730);border-top:1px solid var(--line);border-radius:22px 22px 0 0;margin-top:-14px;position:relative;z-index:4}
+#hintLine{font-size:12.5px;color:var(--amber);text-align:center;margin-bottom:6px;min-height:17px}
+.row{display:flex;gap:8px;align-items:center}
+.lab{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:6px 2px 4px}
+.chips{display:flex;gap:7px;overflow-x:auto;padding:2px 1px 6px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;width:62px;padding:7px 4px 6px;border-radius:14px;background:var(--card);border:1.5px solid transparent;text-align:center;font-size:11px;line-height:1.15;position:relative}
+.chip .em{font-size:23px;display:block;margin-bottom:2px}
+.chip.sel{border-color:var(--amber);background:rgba(255,196,107,.16)}
+.chip.dis{opacity:.4}
+.chip .n{position:absolute;right:5px;top:3px;font-size:10px;color:var(--amber)}
+.chip.lock .em{filter:grayscale(1) brightness(.6)}
+#pourRow{display:flex;align-items:center;gap:12px;margin-top:2px}
+#cupBox{width:64px;height:64px;flex:none}
+#pour{flex:1;height:54px;border-radius:27px;background:linear-gradient(#ffcf82,#ff9d4d);color:#4a2410;font-family:'Fredoka',sans-serif;font-size:17px;position:relative;overflow:hidden;box-shadow:0 5px 0 #c26a22,0 8px 16px rgba(0,0,0,.35);touch-action:none;transition:transform .08s,box-shadow .08s}
+#pour:active,#pour.dn{transform:translateY(4px);box-shadow:0 1px 0 #c26a22}
+#pour:disabled{filter:grayscale(.7) brightness(.7);box-shadow:0 5px 0 #6a4a30}
+#pourFill{position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(255,255,255,.35)}
+#zone{position:absolute;top:0;bottom:0;background:rgba(120,255,190,.38);border-left:2px solid rgba(255,255,255,.7);border-right:2px solid rgba(255,255,255,.7)}
+#pour span{position:relative}
+#nav{flex:none;display:grid;grid-template-columns:repeat(6,1fr);padding:4px var(--sr) var(--sb) var(--sl);background:#150f24;border-top:1px solid var(--line)}
+#nav button{padding:6px 0 3px;font-size:10px;color:var(--mut);position:relative}
+#nav .ni{display:block;font-size:21px;margin-bottom:1px}
+#nav .bd{position:absolute;top:2px;left:calc(50% + 8px);min-width:16px;height:16px;border-radius:8px;background:var(--rose);color:#40101f;font-size:10px;display:grid;place-items:center;padding:0 4px}
+#sheetWrap{position:absolute;inset:0;z-index:10;display:flex;align-items:flex-end;background:rgba(6,4,14,.6);animation:fi .2s}
+@keyframes fi{from{opacity:0}}
+#sheet{width:100%;max-height:88%;background:linear-gradient(#2b2140,#1a1328);border-radius:24px 24px 0 0;border-top:1px solid var(--line);display:flex;flex-direction:column;animation:up .25s;padding-bottom:var(--sb)}
+@keyframes up{from{transform:translateY(40px)}}
+#sheetHead{display:flex;align-items:center;justify-content:space-between;padding:14px var(--sr) 8px var(--sl)}
+#sheetHead h2{font-size:20px}
+#sheetBody{overflow:auto;padding:2px var(--sr) 16px var(--sl)}
+.tabs{display:flex;gap:6px;margin-bottom:10px}
+.tab{flex:1;padding:8px 4px;border-radius:12px;background:var(--card);font-size:13px;border:1.5px solid transparent}
+.tab.on{border-color:var(--amber);color:var(--amber)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:11px 12px;margin-bottom:9px}
+.card.dim{opacity:.5}
+.card .r{display:flex;align-items:center;gap:11px}
+.card .big{font-size:30px;width:40px;text-align:center;flex:none}
+.card .t{flex:1;min-width:0}
+.card .t b{display:block;font-size:14.5px}
+.card .t small{display:block;color:var(--mut);font-weight:600;font-size:12px;line-height:1.35;margin-top:1px}
+.btn{padding:8px 14px;border-radius:999px;background:linear-gradient(#ffcf82,#ff9d4d);color:#4a2410;font-size:13px;font-weight:800;flex:none}
+.btn.ghost{background:var(--card);color:var(--fg);border:1px solid var(--line)}
+.btn:disabled{filter:grayscale(.8) brightness(.7);cursor:not-allowed}
+.bar{height:6px;border-radius:3px;background:rgba(255,255,255,.1);margin-top:6px;overflow:hidden}
+.bar b{display:block;height:100%;background:linear-gradient(90deg,var(--rose),var(--amber))}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.tile{aspect-ratio:1;border-radius:14px;background:var(--card);border:1px solid var(--line);display:grid;place-items:center;position:relative;padding:4px}
+.tile svg{width:78%;height:78%}
+.tile.q{opacity:.4;font-size:20px}
+.tile em{position:absolute;right:4px;bottom:2px;font-size:10px;font-style:normal;color:var(--amber)}
+.plot{aspect-ratio:1;border-radius:18px;background:radial-gradient(#3a2a30,#2a1d24);border:2px dashed rgba(255,214,160,.28);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;text-align:center;padding:6px}
+.plot .e{font-size:34px;line-height:1}
+.plot.ready{border-style:solid;border-color:var(--mint);animation:glow 1.6s infinite}
+@keyframes glow{50%{box-shadow:0 0 18px rgba(143,227,200,.5)}}
+.story{background:#fff6e6;color:#3b2a2f;border-radius:16px;padding:14px;font-size:14.5px;line-height:1.55;font-weight:600}
+.letter{background:#fff6e6;color:#3b2a2f;border-radius:6px;padding:18px 16px;font-size:15px;line-height:1.65;font-weight:600;font-family:'Nunito',sans-serif;white-space:pre-wrap;position:relative}
+.dlg{position:absolute;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;background:rgba(6,4,14,.72);padding:20px}
+.dlg .box{background:linear-gradient(#2d2242,#1d1530);border:1px solid var(--line);border-radius:24px;padding:22px;width:100%;max-width:380px;text-align:center;animation:up .3s}
+.dlg h1{font-size:30px;color:var(--amber);margin-bottom:6px}
+.dlg p{color:var(--mut);margin:8px 0;font-size:14.5px;line-height:1.5;font-weight:600}
+.dlg input{width:100%;padding:12px 14px;border-radius:14px;border:1.5px solid var(--line);background:rgba(255,255,255,.08);color:var(--fg);font:inherit;font-size:16px;text-align:center;margin:10px 0;-webkit-user-select:text;user-select:text}
+.dlg .btn{padding:12px 26px;font-size:15px}
+.setrow{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-top:1px solid var(--line);font-size:14px}
+#bubble .tg span.av{background:#ffc9c0;color:#7a2a24}
+#ovenBar{position:relative;height:22px;border-radius:11px;background:rgba(255,255,255,.1);overflow:hidden}
+#ovenFill{position:absolute;left:0;top:0;bottom:0;width:0;background:#e8c58a;border-radius:11px}
+#ovenZone{position:absolute;top:0;bottom:0;background:rgba(255,255,255,.28);border-left:2px solid #fff;border-right:2px solid #fff}
+.qc{display:flex;align-items:center;gap:10px}
+.qc .t{flex:1;min-width:0}
+.qc .t b{font-size:14px;display:block}
+.qc small{color:var(--mut);font-weight:600;font-size:12px}
+.sec{font-family:'Fredoka',sans-serif;font-size:15px;margin:12px 2px 8px;color:var(--amber)}
+.tgs{display:flex;gap:5px;flex-wrap:wrap;margin-top:5px}
+.tgs span{background:rgba(255,196,107,.16);color:var(--amber);border-radius:999px;padding:1px 9px;font-size:11.5px}
+.tgs span.ok{background:rgba(143,227,200,.2);color:var(--mint)}
+</style>
+<div id="app">
+ <div id="top">
+  <div id="lv"><div id="shopName" class="fr"></div><div id="xp"><b></b></div></div>
+  <div class="pill"><span>🪙</span><b id="coins">0</b></div>
+  <button class="ib" id="bMusic" aria-label="Nhạc">🎵</button>
+  <button class="ib" id="bSet" aria-label="Cài đặt">⚙️</button>
+ </div>
+ <div id="scene"><canvas id="cv"></canvas><div id="bubble"></div><div id="toasts"></div></div>
+ <div id="brew">
+  <div id="hintLine"></div>
+  <div id="teaUI"><div class="lab">Lá trà</div><div class="chips" id="bases"></div>
+  <div class="lab">Nguyên liệu (chọn tối đa 2)</div><div class="chips" id="ings"></div>
+  <div id="pourRow"><div id="cupBox"></div><button id="pour"><div id="pourFill"></div><div id="zone"></div><span id="pourTxt">Giữ để rót trà</span></button></div></div>
+  <div id="bake" hidden>
+   <div class="lab">Lò bánh nhỏ</div><div class="chips" id="bakeChips"></div>
+   <div class="lab">Lửa lò</div><div id="ovenBar"><div id="ovenFill"></div><div id="ovenZone"></div></div>
+   <div class="row" style="margin-top:10px"><button class="btn ghost" id="bakeSkip" style="padding:14px 16px">Để lần sau</button><button id="bakeBtn" class="btn" style="flex:1;height:54px;font-size:16px" disabled>Chọn bánh để nướng</button></div>
+  </div>
+ </div>
+ <div id="nav">
+  <button data-s="book"><span class="ni">📖</span>Sổ trà</button>
+  <button data-s="garden"><span class="ni">🌱</span>Vườn<i class="bd" id="bdGarden" hidden></i></button>
+  <button data-s="shop"><span class="ni">🛍️</span>Tiệm</button>
+  <button data-s="friends"><span class="ni">💞</span>Bạn bè<i class="bd" id="bdFr" hidden></i></button>
+  <button data-s="quest"><span class="ni">🎯</span>Nhiệm vụ<i class="bd" id="bdQ" hidden></i></button>
+  <button data-s="mail"><span class="ni">💌</span>Thư<i class="bd" id="bdMail" hidden></i></button>
+ </div>
+ <div id="sheetWrap" hidden><div id="sheet"><div id="sheetHead"><h2 id="sheetTitle"></h2><button class="ib" id="sheetX" aria-label="Đóng">✕</button></div><div id="sheetBody"></div></div></div>
+ <div id="dlgWrap" hidden></div>
+</div>
