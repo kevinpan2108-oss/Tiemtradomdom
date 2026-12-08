@@ -51,7 +51,9 @@ function ensureNightStory() {
       choices: {},
       notes: {},
       complete: false,
-      ending: ''
+      ending: '',
+      discoveries: {},
+      fieldNotes: {}
     };
   }
   const state = G.stories.rain;
@@ -59,6 +61,8 @@ function ensureNightStory() {
   if (typeof state.nextGuestAt !== 'number') state.nextGuestAt = 4;
   if (!state.choices || typeof state.choices !== 'object') state.choices = {};
   if (!state.notes || typeof state.notes !== 'object') state.notes = {};
+  if (!state.discoveries || typeof state.discoveries !== 'object') state.discoveries = {};
+  if (!state.fieldNotes || typeof state.fieldNotes !== 'object') state.fieldNotes = {};
   if (typeof state.complete !== 'boolean') state.complete = false;
   if (typeof state.ending !== 'string') state.ending = '';
   if (state.pendingChoice === undefined) state.pendingChoice = null;
@@ -105,6 +109,10 @@ function finishNightStoryChoice(chapter, choice) {
       ? 'Mùi mưa không đến từ cơn mưa đêm nay. Nó vương trên chiếc chuông đồng, thứ từng được dùng để gọi một người trở về nhà.'
       : 'Người khách chưa sẵn sàng kể. Chỉ có tiếng kim loại khẽ chạm nhau bên trong tay áo ướt.';
   } else if (chapter === 1) {
+    state.discoveries.rainShell = true;
+    state.fieldNotes.rainShell = choice === 'listen'
+      ? 'Dưới chiếc lá sồi cạnh con suối cạn có một lớp vỏ mỏng trong như cánh ve. Khi gió từ lòng suối thổi lên, nó rung và phát ra một âm thanh giống tiếng chuông. Không có ai đứng đó cả.'
+      : 'Trên đường rời quán, bạn nhìn thấy một lớp vỏ trong như cánh ve bám dưới lá sồi. Nó chỉ rung khi gió đi qua từ phía con suối cạn. Có lẽ âm thanh người khách nghe thấy không phải lời gọi.';
     state.notes[chapter] = choice === 'listen'
       ? 'Tiếng chuông chỉ ngân lên khi gió thổi từ phía con suối cạn.'
       : 'Người khách đang tìm một người đã rời căn nhà cũ vào mùa mưa năm trước.';
@@ -120,7 +128,7 @@ function finishNightStoryChoice(chapter, choice) {
   state.pendingChoice = null;
   save();
   toast(chapter === 2 ? '📖 Câu chuyện đã khép lại, nhưng khu rừng vẫn còn nhiều điều bí ẩn.' : '📖 Sổ tay đêm đã ghi thêm một manh mối.');
-  if (sheet === 'book' && G.nightBookTab === 'stories') renderSheet();
+  if (sheet === 'book' && (G.nightBookTab === 'stories' || G.nightBookTab === 'forest')) renderSheet();
 }
 
 function showNightStoryDecision(chapter) {
