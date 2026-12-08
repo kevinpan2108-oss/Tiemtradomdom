@@ -76,7 +76,7 @@ const DQPOOL=[
  {id:'serve',t:'Phục vụ {n} vị khách',n:[4,6,8],r:30},{id:'perfect',t:'Rót trà hoàn hảo {n} lần',n:[2,3,4],r:35},
  {id:'newtea',t:'Khám phá {n} vị trà mới',n:[1,2],r:40},{id:'harvest',t:'Thu hoạch vườn {n} lần',n:[1,2],r:30},
  {id:'ff',t:'Bắt {n} chú đom đóm',n:[8,12],r:25},{id:'bake',t:'Nướng {n} chiếc bánh',n:[2,3],r:35},
- {id:'fav',t:'Pha đúng món yêu thích cho {n} bạn',n:[1],r:45},{id:'hearts',t:'Nhận {n} trái tim từ khách',n:[8,12],r:30}
+ {id:'fav',t:'Pha đúng món yêu thích cho {n} bạn',n:[1],r:45},{id:'golden',t:'Pha {n} ly trà tinh túy',n:[1,2],r:45},{id:'hearts',t:'Nhận {n} trái tim từ khách',n:[8,12],r:30}
 ];
 const RIDDLES=[
  {id:'r1',t:'Một ly trà cho giấc ngủ yên',need:{diu:3,thom:2},lv:2,r:60},
@@ -137,15 +137,36 @@ const STORIES={
     mem:'«Mưa rồi cũng tạnh mà.»'}
   ]}
 };
+/* ====== NGHỆ THUẬT PHA TRÀ ====== */
+const WATERS={
+ suoi:{n:'Nước suối',e:'💧',lv:1,tags:{},d:'Trong và trung tính.'},
+ mua:{n:'Nước mưa',e:'🌧️',lv:2,tags:{diu:1},rain:true,d:'Chỉ hứng được khi trời mưa. Thêm vị dịu.'},
+ suong:{n:'Sương mai',e:'🌫️',lv:3,tags:{thanh:1},d:'Thêm vị thanh nhẹ.'}
+};
+const BTEMP={den:[95,8],xanh:[78,5],cuc:[88,7],olong:[90,9]};
+const INGTW={mat:[0,0],que:[2,1],oai:[-2,0],bac:[-5,-1],dao:[-3,0],gung:[3,2],hong:[-3,-1],sao:[0,1]};
+function hashStr(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+function idealOf(base,ings){
+ const key=base+'|'+ings.slice().sort().join(','),h=hashStr(key);
+ let t=BTEMP[base][0]+(h%7)-3,s=BTEMP[base][1]+(((h>>>3)%5)-2)*.5;
+ for(const i of ings){t+=INGTW[i][0];s+=INGTW[i][1]}
+ return{t:Math.round(t),s:Math.max(2.5,Math.round(s*2)/2)}}
+function brewQ(base,ings,temp,steep){
+ const e=idealOf(base,ings),dt=temp-e.t,ds=steep-e.s;
+ const tq=Math.max(0,1-Math.max(0,Math.abs(dt)-3)/14),sq=Math.max(0,1-Math.max(0,Math.abs(ds)-.7)/(e.s*.6+1));
+ const fb=[];
+ if(Math.abs(dt)>3)fb.push(dt>0?'nước hơi nóng, vị gắt':'nước hơi nguội, vị nhạt');
+ if(Math.abs(ds)>.7)fb.push(ds>0?'ủ hơi lâu, đắng chát':'ủ hơi non, chưa ra vị');
+ return{Q:tq*.5+sq*.5,fb,e}}
 const GKEY='tiem-tra-dom-dom-v1';
 
 /* ====== TRẠNG THÁI ====== */
 const $=id=>document.getElementById(id);
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
-function fresh(){return{story:{},dq:null,riddles:{},pastry:{},name:'',coins:60,served:0,perfect:0,hearts:{},read:{},book:{},stock:{mat:3,que:3},decor:[],plots:[],lastDaily:'',streak:0,mailSeen:0,music:true,first:false,fireflies:0,seen:[]}}
+function fresh(){return{recipes:{},tryLog:{},story:{},dq:null,riddles:{},pastry:{},name:'',coins:60,served:0,perfect:0,hearts:{},read:{},book:{},stock:{mat:3,que:3},decor:[],plots:[],lastDaily:'',streak:0,mailSeen:0,music:true,first:false,fireflies:0,seen:[]}}
 let G=fresh();
 try{const s=localStorage.getItem(GKEY);if(s)G=Object.assign(fresh(),JSON.parse(s))}catch(e){}
-G.story=G.story||{};
+G.story=G.story||{};G.recipes=G.recipes||{};G.tryLog=G.tryLog||{};
 let saveT=0;function save(){try{localStorage.setItem(GKEY,JSON.stringify(G))}catch(e){}}
 function lvl(){let l=1;for(let i=0;i<LEVELS.length;i++)if(G.served>=LEVELS[i])l=i+1;return l}
 function amb(){return G.decor.reduce((s,id)=>s+DECOR.find(d=>d.id===id).amb,0)}
@@ -170,7 +191,7 @@ function totalTeas(){return Object.keys(BASES).length*(1+Object.keys(INGS).lengt
 function cupSVG(col,size){const s=size||64;return '<svg viewBox="0 0 64 64" width="'+s+'" height="'+s+'"><ellipse cx="32" cy="56" rx="22" ry="4" fill="rgba(0,0,0,.3)"/><path d="M12 22h38v14a19 19 0 0 1-19 19 19 19 0 0 1-19-19z" fill="#fff4e2"/><path d="M14 24h34v10a17 17 0 0 1-17 17 17 17 0 0 1-17-17z" fill="'+col+'"/><ellipse cx="31" cy="24" rx="17" ry="3" fill="rgba(255,255,255,.28)"/><path d="M50 26h4a6 6 0 0 1 0 12h-5" fill="none" stroke="#fff4e2" stroke-width="3.5" stroke-linecap="round"/><path d="M24 15q-3-4 0-8M32 14q-3-4 0-8M40 15q-3-4 0-8" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="2" stroke-linecap="round"/></svg>'}
 
 /* ====== KHÁCH ====== */
-let guest=null,sel={base:null,ings:[]};
+let guest=null,sel={base:null,ings:[],water:'suoi'};
 function unlockedSp(){return SP.filter(s=>s.lv<=lvl())}
 let COMBOS=null,COMBOSLV=0;
 function combos(){const l=lvl();if(COMBOS&&COMBOSLV===l)return COMBOS;
