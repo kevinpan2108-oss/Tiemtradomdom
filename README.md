@@ -19,5 +19,6 @@ Một game điện thoại nhẹ nhàng về tiệm trà trong khu rừng đêm.
 - Khách có thể nhớ những tách trà và cách chủ tiệm đối đãi với họ.
 - Câu chuyện **Mùi mưa không rơi** giới thiệu hiện tượng riêng của khu rừng: **Vỏ Nghe Mưa**.
 - Những ghi chép về hiện tượng là giả thuyết của chủ tiệm, không phải lời giải thích toàn tri.
+- Chu kỳ Hoàng hôn → Đêm sâu → Nửa đêm → Rạng đông chạy theo thời gian thực (3 phút mỗi chặng), không phụ thuộc số tách trà đã bán.
 - Âm thanh gió, mưa và côn trùng được phát riêng với nhạc nền, thay đổi theo đêm và thời tiết.
 - Khi phát hiện Vỏ Nghe Mưa, người chơi có thể chạm vào ánh rung bên cửa sổ lúc rạng đông để nghe và ghi lại âm vang.
