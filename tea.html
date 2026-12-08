@@ -998,9 +998,12 @@ makeGuest = function() {
         : 'Khoảng lặng hôm trước khiến ta thấy mình không cần phải vội kể hết mọi điều.';
       next.text = echo + ' ' + next.text;
     } else if (next.storyChapter === 2) {
-      const echo = state.choices[1] === 'listen'
-        ? 'Ta đã quay lại con suối cạn và thử lắng nghe như bạn đã làm.'
-        : 'Ta đã đi tìm dấu vết của người mình nhớ. Có một điều lạ đang mọc dưới những tán sồi.';
+      const heard = state.fieldNotes && state.fieldNotes.rainShellHeard;
+      const echo = heard
+        ? 'Bạn đã chạm vào lớp vỏ dưới lá sồi. Ta cũng nghe thấy âm vang ấy trên đường về.'
+        : state.choices[1] === 'listen'
+          ? 'Ta đã quay lại con suối cạn và thử lắng nghe như bạn đã làm.'
+          : 'Ta đã đi tìm dấu vết của người mình nhớ. Có một điều lạ đang mọc dưới những tán sồi.';
       next.text = echo + ' ' + next.text;
     }
     return next;
@@ -1080,6 +1083,11 @@ function renderForestFieldJournal() {
   let html = '<div class="card"><div class="r"><div class="big">🌧️</div><div class="t"><b>' + FOREST_FIELD_NOTE.name + '</b><small>' + FOREST_FIELD_NOTE.kind + '</small></div></div>';
   html += '<p style="font-size:13px;line-height:1.5;color:var(--mut);margin:9px 0 0">' + FOREST_FIELD_NOTE.summary + '</p></div>';
   html += '<div class="sec">Quan sát tại hiện trường</div><div class="story" style="font-size:13px">' + observation + '</div>';
+  if (state.fieldNotes && state.fieldNotes.rainShellHeard) {
+    html += '<div class="card" style="border-color:rgba(143,227,200,.35)"><b style="color:var(--mint)">Âm vang đã nghe</b><p style="font-size:12.5px;line-height:1.5;margin:6px 0 0">Khi chạm vào lớp vỏ lúc sương rạng đông, bạn nghe một tiếng ngân đôi: một âm cao, một âm trầm hơn, rồi tan vào tiếng gió. Nó không giống giọng người.</p></div>';
+  } else {
+    html += '<p style="font-size:12px;color:var(--amber);line-height:1.45;margin:8px 0">Khi mưa đã tạnh và sương chạm cửa sổ lúc rạng đông, hãy thử chạm vào ánh rung rất khẽ bên ngoài.</p>';
+  }
   html += '<div class="sec">Những quy luật tạm ghi</div><div class="card">';
   html += FOREST_FIELD_NOTE.observations.map((line, index) =>
     '<p style="font-size:12.5px;line-height:1.5;margin:' + (index ? '8px' : '0') + ' 0;color:var(--fg)"><b style="color:var(--amber)">' + (index + 1) + '.</b> ' + line + '</p>'
@@ -1306,6 +1314,26 @@ draw = function(t, dt) {
   ctx.stroke();
   ctx.restore();
 };
+
+cv.addEventListener('pointerdown', function(event) {
+  const state = ensureNightStory();
+  if (!state.discoveries || !state.discoveries.rainShell || NIGHT.rain || NIGHT.phase !== 3 || !winBox) return;
+
+  const rect = cv.getBoundingClientRect();
+  const px = event.clientX - rect.left;
+  const py = event.clientY - rect.top;
+  const shellX = winBox.x + winBox.w * 0.29;
+  const shellY = winBox.y + winBox.h * 0.77;
+  if (Math.hypot(px - shellX, py - shellY) > 25) return;
+
+  if (!state.fieldNotes.rainShellHeard) {
+    state.fieldNotes.rainShellHeard = true;
+    save();
+    toast('🌿 Một âm vang rất khẽ đã được ghi vào Sổ đêm.');
+    if (sheet === 'book' && G.nightBookTab === 'forest') renderSheet();
+  }
+  playRainShellResonance();
+});
 
 if (window.__tea) {
   window.__tea.memory = {
