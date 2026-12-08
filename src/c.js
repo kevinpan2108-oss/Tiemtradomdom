@@ -48,12 +48,22 @@ const FAV={rabbit:'cuc|mat',fox:'den|mat,que',owl:'cuc|oai',hedgehog:'xanh|dao',
 function favName(s){const k=FAV[s.id].split('|');return teaOf(k[0],k[1]?k[1].split(','):[]).name}
 function renderBrew(){
  const l=lvl();
- $('bases').innerHTML=Object.keys(BASES).map(k=>{const b=BASES[k],lock=b.lv>l;return '<button class="chip'+(sel.base===k?' sel':'')+(lock?' lock dis':'')+'" data-b="'+k+'"><span class="em">'+b.e+'</span>'+(lock?'Cấp '+b.lv:b.n)+'</button>'}).join('');
- $('ings').innerHTML=Object.keys(INGS).map(k=>{const b=INGS[k],lock=b.lv>l,n=G.stock[k]||0,on=sel.ings.includes(k);return '<button class="chip'+(on?' sel':'')+(lock?' lock dis':'')+(!lock&&!n&&!on?' dis':'')+'" data-i="'+k+'"><span class="em">'+b.e+'</span>'+(lock?'Cấp '+b.lv:b.n)+(lock?'':'<span class="n">×'+n+'</span>')+'</button>'}).join('');
+ $('bases').innerHTML=Object.keys(BASES).map(k=>{const b=BASES[k],lock=b.lv>l;return '<button class="chip'+(sel.base===k?' sel':'')+(lock?' lock dis':'')+'" data-b="'+k+'"><span class="em">'+b.e+'</span>'+(lock?'Cấp '+b.lv:b.n+'<span class="tg2">'+Object.keys(b.tags).slice(0,2).map(t=>TAGN[t]).join(' · ')+'</span>')+'</button>'}).join('');
+ $('ings').innerHTML=Object.keys(INGS).map(k=>{const b=INGS[k],lock=b.lv>l,n=G.stock[k]||0,on=sel.ings.includes(k);return '<button class="chip'+(on?' sel':'')+(lock?' lock dis':'')+(!lock&&!n&&!on?' dis':'')+'" data-i="'+k+'"><span class="em">'+b.e+'</span>'+(lock?'Cấp '+b.lv:b.n+'<span class="tg2">'+Object.keys(b.tags).slice(0,2).map(t=>TAGN[t]).join(' · ')+'</span>')+(lock?'':'<span class="n">×'+n+'</span>')+'</button>'}).join('');
  $('waters').innerHTML=Object.keys(WATERS).map(k=>{const w=WATERS[k],lock=w.lv>l,nr=w.rain&&!NIGHT.rain;return '<button class="chip'+((sel.water||'suoi')===k?' sel':'')+(lock||nr?' lock dis':'')+'" data-w="'+k+'"><span class="em">'+w.e+'</span>'+(lock?'Cấp '+w.lv:nr?'Khi mưa':w.n)+'</button>'}).join('');
  updCup()}
 function updCup(){const t=sel.base?teaOf(sel.base,sel.ings):null;let col=t?t.col:'#5a4a56';if(t&&bw.stage==='steep'&&bw.steeping)col=mixCol(col,Math.min(1,.2+bw.s/9));else if(t&&bw.stage==='heat')col=mixCol(col,.18);$('cupBox').innerHTML=cupSVG(col,64);
- setPourUI()}
+ setPourUI();updTaste()}
+function updTaste(){
+ const el=$('taste');document.querySelectorAll('#bubble .tg span[data-t]').forEach(s=>s.classList.remove('ok'));
+ if(!sel.base||!guest||guest.state!=='order'){el.innerHTML=guest&&guest.state==='order'?'Chọn lá trà và nguyên liệu để tạo vị. Mỗi thứ có vị ghi bên dưới tên.':'';return}
+ const t=teaOf(sel.base,sel.ings),W=WATERS[sel.water||'suoi'];for(const k in W.tags)t.tags[k]=(t.tags[k]||0)+W.tags[k];
+ const want=guest.want&&!guest.hideTags?guest.want:[];
+ const ks=Object.keys(t.tags).sort((x,y)=>t.tags[y]-t.tags[x]);
+ for(const w of want)if((t.tags[w]||0)>0){const s=document.querySelector('#bubble .tg span[data-t="'+w+'"]');if(s)s.classList.add('ok')}
+ let h='Vị trong ly: '+ks.map(k=>'<b class="'+(want.includes(k)?'want':'')+'">'+TAGN[k]+' '+t.tags[k]+'</b>').join('');
+ if(want.length){const miss=want.filter(w=>!(t.tags[w]>0));if(miss.length)h+=' · còn thiếu: '+miss.map(m=>'<b class="miss">'+TAGN[m]+'</b>').join('');else{const st=scoreTea(guest,t);h+=' · '+'★'.repeat(st)+'☆'.repeat(3-st)}}
+ el.innerHTML=h}
 $('bases').addEventListener('click',e=>{const b=e.target.closest('[data-b]');if(!b)return;const k=b.dataset.b;if(BASES[k].lv>lvl()){toast('Mở khóa ở cấp '+BASES[k].lv);return}sel.base=sel.base===k?null:k;SFX.tap();resetBrew();renderBrew()});
 $('ings').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;const k=b.dataset.i;if(INGS[k].lv>lvl()){toast('Mở khóa ở cấp '+INGS[k].lv);return}
  const at=sel.ings.indexOf(k);if(at>=0)sel.ings.splice(at,1);else{if(!(G.stock[k]>0)){toast('Hết '+INGS[k].n.toLowerCase()+'. Vườn hoặc chợ có thêm nhé!');return}if(sel.ings.length>=2)sel.ings.shift();sel.ings.push(k)}SFX.tap();resetBrew();renderBrew()});
@@ -142,7 +152,7 @@ function levelUp(){
  h+='<p>'+(li.join('<br>')||'Tiệm ngày càng ấm cúng hơn.')+'</p><p>Quà: +'+gift+' xu và 3 '+INGS[ing].n.toLowerCase()+'</p>';
  dialog(h,[{t:'Tuyệt quá',f:()=>{renderBrew();uiTop();save()}}]);
 }
-function showBubble(text,tags,name,avoid){const b=$('bubble');b.innerHTML=(name?'<div class="nm">'+name+'</div>':'')+text+(tags?'<div class="tg">'+tags.map(t=>'<span>'+TAGN[t]+'</span>').join('')+(avoid?'<span class="av">không '+TAGN[avoid]+'</span>':'')+'</div>':'');b.style.fontSize=text.length>70?'12.5px':'';b.style.maxWidth=text.length>70?'92%':'';b.classList.add('on')}
+function showBubble(text,tags,name,avoid){const b=$('bubble');b.innerHTML=(name?'<div class="nm">'+name+'</div>':'')+text+(tags?'<div class="tg">'+tags.map(t=>'<span data-t="'+t+'">'+TAGN[t]+'</span>').join('')+(avoid?'<span class="av">không '+TAGN[avoid]+'</span>':'')+'</div>':'');b.style.fontSize=text.length>70?'12.5px':'';b.style.maxWidth=text.length>70?'92%':'';b.classList.add('on')}
 function hideBubble(){$('bubble').classList.remove('on')}
 
 /* ====== SHEETS ====== */

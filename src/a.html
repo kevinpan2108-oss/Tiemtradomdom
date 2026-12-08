@@ -125,6 +125,13 @@ h1,h2,h3,.fr{font-family:'Fredoka','Nunito',system-ui,sans-serif;font-weight:600
 #waters{gap:6px}#waters .chip{width:auto;display:inline-flex;align-items:center;gap:5px;padding:6px 11px;border-radius:999px;font-size:12px}#waters .chip .em{font-size:15px;margin:0;display:inline}
 #pourFill.heat{background:linear-gradient(90deg,rgba(255,150,90,.55),rgba(255,90,60,.65))}
 #pourFill.steep{background:rgba(143,227,200,.5)}
+.chip .tg2{display:block;font-size:9.5px;font-weight:600;color:var(--mut);margin-top:1px;line-height:1.1}
+.chip.sel .tg2{color:var(--amber)}
+#taste{font-size:12.5px;text-align:center;min-height:18px;margin:2px 0 4px;color:var(--mut)}
+#taste b{font-weight:800;padding:1px 8px;border-radius:999px;background:rgba(255,255,255,.08);margin:0 2px;color:var(--fg)}
+#taste b.want{background:rgba(143,227,200,.22);color:var(--mint)}
+#taste b.miss{background:rgba(255,160,140,.18);color:#ffb3a6}
+#bubble .tg span.ok{background:#bfe9c9;color:#1f5a33}
 </style>
 <div id="app">
  <div id="top">
@@ -139,6 +146,7 @@ h1,h2,h3,.fr{font-family:'Fredoka','Nunito',system-ui,sans-serif;font-weight:600
   <div id="teaUI"><div class="lab">Lá trà</div><div class="chips" id="bases"></div>
   <div class="lab">Nguyên liệu (chọn tối đa 2)</div><div class="chips" id="ings"></div>
   <div class="lab">Nước</div><div class="chips" id="waters"></div>
+  <div id="taste"></div>
   <div id="pourRow"><div id="cupBox"></div><button id="quick" hidden title="Pha nhanh theo công thức đã nhớ">⚡</button><button id="pour"><div id="pourFill"></div><div id="zone"></div><span id="pourTxt">Giữ để rót trà</span></button></div></div>
   <div id="bake" hidden>
    <div class="lab">Lò bánh nhỏ</div><div class="chips" id="bakeChips"></div>
