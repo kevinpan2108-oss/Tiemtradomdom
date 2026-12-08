@@ -1,17 +1,22 @@
 # Tiệm Trà Đom Đóm 🍵
 
-Game điện thoại nhẹ nhàng về một tiệm trà trong khu rừng đêm. Người chơi pha trà, chăm vườn, gặp những vị khách lạ và dần khám phá các câu chuyện phía sau mỗi lần ghé thăm.
+Một game điện thoại nhẹ nhàng về tiệm trà trong khu rừng đêm. Mỗi vị khách có thể mang theo một câu chuyện; mỗi tách trà có thể lưu lại một ký ức.
 
 ## Chơi
 - Mở `index.html` bằng trình duyệt (ưu tiên điện thoại).
-- Game lưu tiến trình trên thiết bị bằng `localStorage`.
+- Tiến trình được lưu trên thiết bị bằng `localStorage`.
+- Trong **Cài đặt**, có thể bật/tắt âm thanh môi trường độc lập với nhạc nền.
 
-## Phát triển
+## Cấu trúc
 - `src/a.html`: giao diện, bố cục và CSS.
-- `src/b.js`: dữ liệu nhân vật, nguyên liệu và trạng thái game.
-- `src/c.js`: logic gameplay, giao diện và cảnh Canvas.
-- `src/story.js`: hệ thống truyện nhiều chương, lựa chọn hội thoại và Sổ tay đêm.
-- Chạy `./build.sh` từ thư mục repository để tạo lại cả `index.html` và `tea.html`.
+- `src/b.js`: dữ liệu nhân vật, nguyên liệu và trạng thái trò chơi.
+- `src/c.js`: gameplay hiện tại, UI và cảnh Canvas.
+- `src/story.js`: truyện nhiều chương, lựa chọn hội thoại và Sổ tay đêm.
+- `src/forest.js`: ký ức khách, ghi chép sinh thái rừng và âm thanh môi trường.
+- Chạy `./build.sh` từ thư mục repository để tạo lại `index.html` và `tea.html`.
 
-## Nội dung truyện đầu tiên
-“**Mùi mưa không rơi**” là câu chuyện ba lần gặp Bướm Mưa. Lựa chọn của người chơi được ghi vào Sổ tay đêm và dẫn đến hai đoạn kết khác nhau.
+## Hướng kể chuyện
+- Khách có thể nhớ những tách trà và cách chủ tiệm đối đãi với họ.
+- Câu chuyện **Mùi mưa không rơi** giới thiệu hiện tượng riêng của khu rừng: **Vỏ Nghe Mưa**.
+- Những ghi chép về hiện tượng là giả thuyết của chủ tiệm, không phải lời giải thích toàn tri.
+- Âm thanh gió, mưa và côn trùng được phát riêng với nhạc nền, thay đổi theo đêm và thời tiết.
