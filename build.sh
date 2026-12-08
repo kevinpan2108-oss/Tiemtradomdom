@@ -8,7 +8,7 @@ build() {
   {
     cat src/a.html
     echo "<script>"
-    cat src/b.js src/c.js src/story.js
+    cat src/b.js src/c.js src/story.js src/forest.js
     echo "</script>"
   } > "$temp"
   mv "$temp" "$target"
