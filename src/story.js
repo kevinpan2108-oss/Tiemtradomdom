@@ -78,6 +78,8 @@ makeGuest = function() {
       : -1;
 
   const next = originalMakeGuest();
+  // Truyện khác (ví dụ Cô Vân) đang chiếm lượt này: Bướm Mưa chờ lượt sau, không ghi đè.
+  if (next.story) return next;
 
   // Nhịp pha trà chậm hơn: người chơi có thời gian quan sát và cân nhắc.
   next.speed = 5.2;
@@ -87,6 +89,11 @@ makeGuest = function() {
     const visit = NIGHT_STORY_VISITS[stage];
     next.sp = NIGHT_STORY_GUEST;
     next.want = visit.want.slice();
+    next.th = {};
+    next.base = null;
+    next.cup = null;
+    next.vip = false;
+    next.hideTags = false;
     next.avoid = null;
     next.pastry = null;
     next.pdone = true;
@@ -257,7 +264,7 @@ SHEETN.book = 'Sổ tay đêm';
 const originalIntro = intro;
 intro = function() {
   dialog(
-    '<div style="font-size:44px">🍵</div><h1>Tiệm Trà Đom Đóm</h1><p>Mỗi đêm, khu rừng đưa một vị khách đến. Đằng sau tách trà đôi khi là một câu chuyện chưa thể kể thành lời.</p><p>Chọn lá trà, thêm nguyên liệu, rồi giữ nút rót và thả trong vùng xanh. Hãy pha chậm thôi — khu rừng không vội.</p><p>Chạm vào đom đóm để nhặt những món quà nhỏ.</p>',
+    '<div style="font-size:44px">🍵</div><h1>Tiệm Trà Đom Đóm</h1><p>Mỗi đêm, khu rừng đưa một vị khách đến. Đằng sau tách trà đôi khi là một câu chuyện chưa thể kể thành lời.</p><p>Mỗi ly trà gồm 6 bước: chọn <b>ly</b>, đong <b>lá trà</b>, đun <b>nước</b>, <b>ủ</b>, thêm <b>vị</b> rồi <b>rót</b>. Hãy pha chậm thôi — khu rừng không vội.</p><p>Chạm vào đom đóm để nhặt những món quà nhỏ.</p>',
     [{ t: 'Mở cửa tiệm', f: () => {
       G.lastDaily = new Date().toISOString().slice(0, 10);
       G.streak = 1;
