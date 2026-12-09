@@ -168,7 +168,7 @@ function brewQ(base,ings,temp,steep,rinsed,dd){
  const ad=dd==null?0:Math.abs(dd),dq=ad===0?1:ad===1?.82:ad===2?.55:.3;
  if(dd>0)fb.push('lá trà hơi nhiều, nước đậm và chát');if(dd<0)fb.push('lá trà hơi ít, vị nhạt');
  let Q=dd==null?tq*.5+sq*.5:tq*.35+sq*.35+dq*.3;if(BASES[base].rinse&&!rinsed){Q=Math.max(0,Q-.12);fb.push('chưa tráng trà, còn vị bụi')}
- return{Q,fb,e}}
+ return{Q,fb,e,tq,sq,dq,dt,ds}}
 const GKEY='tiem-tra-dom-dom-v1';
 
 /* ====== TRẠNG THÁI ====== */

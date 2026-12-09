@@ -160,6 +160,24 @@ h1,h2,h3,.fr{font-family:'Fredoka','Nunito',system-ui,sans-serif;font-weight:600
 .gauge.st .f{background:linear-gradient(90deg,#8fe3c8,#e3c87a)}
 .gauge .z{position:absolute;top:1px;bottom:1px;background:rgba(143,227,200,.3);border:1.5px solid var(--mint);border-radius:8px;display:none}
 .gauge .v{position:absolute;inset:0;display:grid;place-items:center;font-weight:800;font-size:13px;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+#tip{flex:none;width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.09);font-size:15px}
+.stepNote.tp{font-size:11.5px;padding:3px 4px;color:var(--amber);line-height:1.35}
+#taste .need{display:flex;flex-wrap:wrap;gap:4px;align-items:center;justify-content:center;margin-bottom:3px}
+#taste .need span{font-weight:800;color:var(--amber);font-size:12px}
+#taste .need i{font-size:12px}
+#taste b.nd{font-weight:800;padding:2px 9px;border-radius:999px;background:rgba(255,255,255,.1);color:var(--fg);font-size:12px;margin:0}
+#taste b.nd.ok{background:rgba(143,227,200,.25);color:var(--mint)}
+#taste b.nd.part{background:rgba(255,196,107,.22);color:var(--amber)}
+#taste b.nd.bad{background:rgba(255,130,120,.22);color:#ffb3a6}
+#taste .have{font-size:12px}
+#taste .okmsg{color:var(--mint);font-weight:800;font-size:12.5px;margin-top:2px}
+.dlg .box{max-height:86vh;overflow:auto}
+.rvr{display:flex;gap:9px;text-align:left;margin:7px 0}.rvr .ri{font-size:20px;flex:none}.rvr b{font-size:14px}
+.rvr small{display:block;color:var(--mut);font-size:12px;line-height:1.35}
+.rvr em{font-style:normal;font-weight:800;margin-left:4px}.rvr em.g{color:var(--mint)}.rvr em.w{color:#ffb3a6}
+.rvq{font-style:italic;color:var(--mut);font-size:13px;margin:4px 0 8px}
+.rvs{font-weight:800;font-size:16px;margin-top:10px;color:var(--amber)}
+.rvn{font-size:12.5px;color:#ffb3a6;margin:6px 0 0}
 </style>
 <div id="app">
  <div id="top">
@@ -173,7 +191,7 @@ h1,h2,h3,.fr{font-family:'Fredoka','Nunito',system-ui,sans-serif;font-weight:600
   <div id="hintLine"></div>
   <div id="teaUI">
    <div id="steps"></div>
-   <div id="stepHead"><button id="stepBack" aria-label="Quay lại" hidden>‹</button><div id="stepTitle"></div><button id="quick" hidden>⚡ Pha nhanh</button></div>
+   <div id="stepHead"><button id="stepBack" aria-label="Quay lại" hidden>‹</button><div id="stepTitle"></div><button id="tip" hidden title="Gợi ý nguyên liệu">💡</button><button id="quick" hidden>⚡ Pha nhanh</button></div>
    <div id="stepBody"></div>
    <div id="taste"></div>
    <div id="pourRow"><div id="cupBox"></div><button id="rinse" hidden title="Tráng trà">🫖</button><button id="pour"><div id="pourFill"></div><div id="zone"></div><span id="pourTxt">Giữ để rót trà</span></button></div></div>
