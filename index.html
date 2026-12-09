@@ -210,7 +210,6 @@ h1,h2,h3,.fr{font-family:'Fredoka','Nunito',system-ui,sans-serif;font-weight:600
  <div id="sheetWrap" hidden><div id="sheet"><div id="sheetHead"><h2 id="sheetTitle"></h2><button class="ib" id="sheetX" aria-label="Đóng">✕</button></div><div id="sheetBody"></div></div></div>
  <div id="dlgWrap" hidden></div>
 </div>
-
 <script>
 'use strict';
 /* ====== CÀI ĐẶT RIÊNG: bạn có thể sửa các dòng chữ ở đây ====== */
@@ -480,7 +479,6 @@ function whyText(g,tea){
  if(g.avoid&&v(g.avoid)>0)out.push('có vị '+TAGN[g.avoid]+' mà khách không thích');
  if(!out.length&&scoreTea(g,tea)<3)out.push('đủ vị rồi, nhưng chưa đậm — thêm nguyên liệu cùng vị hoặc pha thật chuẩn');
  return out.join('; ')}
-
 /* ====== ÂM THANH ====== */
 const AU={ctx:null,master:null,noise:null,pourNode:null};
 function auInit(){
@@ -1059,5 +1057,4 @@ function init(){
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)badges()});
 init();
 window.__tea={WATERS,idealOf,brewQ,get bw(){return bw},resetBrew,actDown,actUp,finishHeat,finishSteep,STORIES,storyDue,foundClue,endVisit,stOf,NIGHT,bump,dqEnsure,checkRiddles,advanceNight,startPastry,finishBake,get bk(){return bk},PASTRY,RIDDLES,get G(){return G},get guest(){return guest},set sel(v){sel=v},get sel(){return sel},serve,finishServe,makeGuest,teaOf,scoreTea,lvl,renderBrew,levelUp,openSheet,closeSheet,feasiblePairs,totalTeas,dialog,setGuest(g){guest=g},get pouring(){return pouring}};
-
 </script>
