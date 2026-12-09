@@ -38,6 +38,7 @@ const INGS={
  chanh:{n:'Chanh',e:'🍋',c:'#f2e36a',tags:{thanh:2,mat:1},lv:3,price:10,grow:90},
  sao:{n:'Sao đêm',e:'✨',c:'#9fb7ff',tags:{la:3,thom:1},lv:7,price:30,grow:240}
 };
+const TSTORY={"den": "Hồng trà: lá được vò rồi ủ cho lên men hoàn toàn nên có màu đỏ nâu, vị đậm và ấm. Người Anh hay uống kèm sữa vào buổi chiều.", "xanh": "Lục trà: lá được hấp hoặc sao khô ngay để giữ màu xanh và vị tươi. Rất mỏng manh, sợ nước sôi.", "cuc": "Đây không phải trà thật mà là hoa cúc khô. Người Việt thường pha để thanh nhiệt và dễ ngủ.", "nhai": "Lục trà được ướp nhiều lần với hoa nhài cho thấm hương. Rất quen thuộc trong bữa cơm gia đình.", "trang": "Bạch trà: chỉ hái búp non rồi phơi héo, gần như không chế biến nên vị rất nhẹ và ngọt hậu.", "olong": "Ô long: lên men một nửa, lá cuộn tròn như hạt. Mỗi lần pha lá lại nở ra, hương hoa quả đổi dần.", "phonhi": "Phổ nhĩ: trà nén được ủ già nhiều năm như rượu vang, vị đất ấm, êm và dày."};
 const CUPS={s:{n:'Chén nhỏ',ml:100,sz:44},m:{n:'Ly vừa',ml:200,sz:56},l:{n:'Ly lớn',ml:300,sz:70}};
 const DOSE={den:2,xanh:1.5,cuc:2,nhai:2,trang:2,olong:2.5,phonhi:2.5};
 function idealDose(base,cup){return Math.max(1,Math.round((DOSE[base]||2)*CUPS[cup||'m'].ml/100))}

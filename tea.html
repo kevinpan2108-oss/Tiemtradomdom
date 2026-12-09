@@ -178,6 +178,36 @@ h1,h2,h3,.fr{font-family:'Fredoka','Nunito',system-ui,sans-serif;font-weight:600
 .rvq{font-style:italic;color:var(--mut);font-size:13px;margin:4px 0 8px}
 .rvs{font-weight:800;font-size:16px;margin-top:10px;color:var(--amber)}
 .rvn{font-size:12.5px;color:#ffb3a6;margin:6px 0 0}
+#pourFill,#zone{display:none!important}
+#hintLine{margin-bottom:0;min-height:0}#hintLine:empty{display:none}
+#stepHead{display:flex;align-items:center;gap:8px;margin:0 0 2px;min-height:28px}
+#stepTitle{flex:1;font-weight:800;font-size:15px;font-family:'Fredoka',sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#steps{display:flex;gap:5px;margin:0;align-items:center}
+#steps i{width:9px;height:9px;border-radius:5px;font-size:0;background:rgba(255,255,255,.16);display:block}
+#steps i.on{width:22px;background:var(--amber)}#steps i.done{background:var(--mint)}
+#stepBack,#tip{width:28px;height:28px}
+#stepHint{font-size:12.5px;color:var(--amber);line-height:1.35;min-height:34px;display:flex;align-items:center;justify-content:center;text-align:center;padding:0 2px}
+#stepBody{height:116px;overflow:hidden}
+.flameRow{display:flex;align-items:center;gap:8px;margin-top:6px}
+#flame{-webkit-appearance:none;appearance:none;flex:1;height:14px;border-radius:7px;background:linear-gradient(90deg,#3a2c4a,#ff8a3c,#ff4a2a);outline:none;touch-action:none}
+#flame::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:50%;background:#fff1c9;border:3px solid #ff8a3c;box-shadow:0 2px 6px rgba(0,0,0,.4)}
+#flame::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:#fff1c9;border:3px solid #ff8a3c}
+.gauge .mk{position:absolute;top:0;bottom:0;width:3px;background:#ffd36b;display:none;z-index:2}
+.steepRow{display:flex;gap:14px;align-items:center;height:112px}
+.ring{position:relative;width:104px;height:104px;flex:none}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:9}
+.ring .rbg{stroke:rgba(255,255,255,.1)}.ring .rzn{stroke:var(--mint);opacity:.55}.ring .rpg{stroke:var(--amber);stroke-linecap:round}.ring .rmk{stroke:#ffd36b;stroke-width:12}
+.ring .rc{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.ring .rc b{font-size:22px;font-family:'Fredoka',sans-serif;line-height:1}.ring .rc small{font-size:11px;color:var(--mut)}
+.sniffCol{flex:1;min-width:0}
+#sniff{width:100%;padding:11px 6px;border-radius:14px;background:rgba(143,227,200,.18);border:1.5px solid var(--mint);font-weight:800;font-size:13.5px;touch-action:none}
+#sniff:active,#sniff.on{background:rgba(143,227,200,.4)}
+#aroma{margin-top:8px;font-size:12.5px;color:var(--mut);line-height:1.35;min-height:34px}
+.pv{height:112px;display:grid;place-items:center}.pv svg{height:112px;width:auto}
+#bubble .tg span.part{background:#f8e3a8;color:#6a4a1c}
+#bubble .tg span.av.bad{background:#f3b0a6;color:#7a1f14}
+.tin{display:flex;gap:9px;text-align:left;margin:6px 0}.tin .ri{font-size:19px;flex:none}.tin b{font-size:13.5px}.tin small{display:block;color:var(--mut);font-size:12px;line-height:1.35}
 </style>
 <div id="app">
  <div id="top">
@@ -190,11 +220,10 @@ h1,h2,h3,.fr{font-family:'Fredoka','Nunito',system-ui,sans-serif;font-weight:600
  <div id="brew">
   <div id="hintLine"></div>
   <div id="teaUI">
-   <div id="steps"></div>
-   <div id="stepHead"><button id="stepBack" aria-label="Quay lại" hidden>‹</button><div id="stepTitle"></div><button id="tip" hidden title="Gợi ý nguyên liệu">💡</button><button id="quick" hidden>⚡ Pha nhanh</button></div>
+   <div id="stepHead"><button id="stepBack" aria-label="Quay lại" hidden>‹</button><div id="stepTitle"></div><div id="steps"></div><button id="tip" hidden title="Gợi ý nguyên liệu">💡</button></div>
+   <div id="stepHint"></div>
    <div id="stepBody"></div>
-   <div id="taste"></div>
-   <div id="pourRow"><div id="cupBox"></div><button id="rinse" hidden title="Tráng trà">🫖</button><button id="pour"><div id="pourFill"></div><div id="zone"></div><span id="pourTxt">Giữ để rót trà</span></button></div></div>
+   <div id="pourRow"><div id="cupBox"></div><button id="rinse" hidden title="Tráng trà">🫖</button><button id="pour"><div id="pourFill"></div><div id="zone"></div><span id="pourTxt">…</span></button></div></div>
   <div id="bake" hidden>
    <div class="lab">Lò bánh nhỏ</div><div class="chips" id="bakeChips"></div>
    <div class="lab">Lửa lò</div><div id="ovenBar"><div id="ovenFill"></div><div id="ovenZone"></div></div>
@@ -251,6 +280,7 @@ const INGS={
  chanh:{n:'Chanh',e:'🍋',c:'#f2e36a',tags:{thanh:2,mat:1},lv:3,price:10,grow:90},
  sao:{n:'Sao đêm',e:'✨',c:'#9fb7ff',tags:{la:3,thom:1},lv:7,price:30,grow:240}
 };
+const TSTORY={"den": "Hồng trà: lá được vò rồi ủ cho lên men hoàn toàn nên có màu đỏ nâu, vị đậm và ấm. Người Anh hay uống kèm sữa vào buổi chiều.", "xanh": "Lục trà: lá được hấp hoặc sao khô ngay để giữ màu xanh và vị tươi. Rất mỏng manh, sợ nước sôi.", "cuc": "Đây không phải trà thật mà là hoa cúc khô. Người Việt thường pha để thanh nhiệt và dễ ngủ.", "nhai": "Lục trà được ướp nhiều lần với hoa nhài cho thấm hương. Rất quen thuộc trong bữa cơm gia đình.", "trang": "Bạch trà: chỉ hái búp non rồi phơi héo, gần như không chế biến nên vị rất nhẹ và ngọt hậu.", "olong": "Ô long: lên men một nửa, lá cuộn tròn như hạt. Mỗi lần pha lá lại nở ra, hương hoa quả đổi dần.", "phonhi": "Phổ nhĩ: trà nén được ủ già nhiều năm như rượu vang, vị đất ấm, êm và dày."};
 const CUPS={s:{n:'Chén nhỏ',ml:100,sz:44},m:{n:'Ly vừa',ml:200,sz:56},l:{n:'Ly lớn',ml:300,sz:70}};
 const DOSE={den:2,xanh:1.5,cuc:2,nhai:2,trang:2,olong:2.5,phonhi:2.5};
 function idealDose(base,cup){return Math.max(1,Math.round((DOSE[base]||2)*CUPS[cup||'m'].ml/100))}
@@ -525,33 +555,34 @@ function closeDlg(){$('dlgWrap').hidden=true;$('dlgWrap').innerHTML=''}
 /* ====== PHA TRÀ ====== */
 const FAV={rabbit:'cuc|mat',fox:'den|mat,que',owl:'cuc|oai',hedgehog:'xanh|dao',deer:'xanh|bac',cat:'den|mat',squirrel:'olong|que',panda:'olong|dao,hong',firefly:'olong|sao',dragon:'cuc|sao'};
 function favName(s){const k=FAV[s.id].split('|');return teaOf(k[0],k[1]?k[1].split(','):[]).name}
-let tipOn=false;
+let tipOn=G.served<3,ticketOk=false;
 const STG=['cup','tea','heat','steep','add','pour'];
-const STGI={cup:'🥛',tea:'🍃',heat:'💧',steep:'⏱',add:'🍯',pour:'🫖'};
-const STGT={cup:'Chọn ly',tea:'Chọn trà & đong lá',heat:'Đun nước',steep:'Ủ trà',add:'Thêm vị',pour:'Rót trà'};
+const STGT={cup:'Chọn ly',tea:'Chọn trà, đong lá',heat:'Đun nước',steep:'Ủ trà',add:'Thêm vị',pour:'Rót trà'};
 function hintOn(){return lvl()<=3}
 function idealDoseNow(){return sel.base?idealDose(sel.base,sel.cup):0}
 function chipTags(o){return Object.keys(o.tags).slice(0,2).map(t=>TAGN[t]).join(' · ')}
+function pourCupSVG(col,p,pouring){
+ const lvlY=74-41*p,z0=74-41*ZONE[1],z1=74-41*ZONE[0];
+ return '<svg viewBox="0 0 100 100"><defs><clipPath id="cp"><path d="M25 33h44v19a22 22 0 0 1-22 22 22 22 0 0 1-22-22z"/></clipPath></defs><ellipse cx="47" cy="90" rx="30" ry="5" fill="rgba(0,0,0,.3)"/><path d="M22 30h50v22a25 25 0 0 1-25 25 25 25 0 0 1-25-25z" fill="#fff4e2"/><path d="M25 33h44v19a22 22 0 0 1-22 22 22 22 0 0 1-22-22z" fill="#2b2238"/><g clip-path="url(#cp)"><rect x="20" y="'+lvlY+'" width="60" height="60" fill="'+col+'"/><rect x="20" y="'+z0+'" width="60" height="'+(z1-z0)+'" fill="rgba(143,227,200,.32)"/><line x1="20" x2="80" y1="'+z0+'" y2="'+z0+'" stroke="#8fe3c8" stroke-width="1.6" stroke-dasharray="4 3"/><line x1="20" x2="80" y1="'+z1+'" y2="'+z1+'" stroke="#8fe3c8" stroke-width="1.6" stroke-dasharray="4 3"/></g><path d="M72 36h5a8 8 0 0 1 0 16h-6" fill="none" stroke="#fff4e2" stroke-width="4" stroke-linecap="round"/>'+(pouring?'<rect x="45.5" y="12" width="3.6" height="'+Math.max(2,lvlY-12)+'" rx="1.8" fill="'+col+'"/>':'')+'<text x="30" y="'+(pouring?16:20)+'" font-size="24" transform="rotate('+(pouring?-28:-6)+' 40 12)">🫖</text></svg>'}
+function updPourVis(){const pv=$('pv');if(!pv)return;const t=sel.base?teaOf(sel.base,sel.ings):null;pv.innerHTML=pourCupSVG(t?mixCol(t.col,.85):'#c9a36a',prog,pouring)}
 function renderBrew(){
  const l=lvl(),st=bw.stage,idx=STG.indexOf(st),sc=(document.querySelector('#stepBody .chips')||{}).scrollLeft||0;
- $('steps').innerHTML=STG.map((s,i)=>'<i class="'+(i===idx?'on':i<idx?'done':'')+'">'+(i<idx?'✓':STGI[s])+'</i>').join('');
- $('tip').hidden=hintOn();
+ $('steps').innerHTML=STG.map((s,i)=>'<i class="'+(i===idx?'on':i<idx?'done':'')+'"></i>').join('');
+ $('tip').hidden=!(st==='tea'||st==='add');
  $('stepTitle').textContent=(idx+1)+'/6 · '+STGT[st];
  let h='';
- if(st==='cup')h='<div class="cups">'+['s','m','l'].map(k=>{const C=CUPS[k];return '<button class="cupc'+(sel.cup===k?' sel':'')+'" data-cup="'+k+'">'+cupSVG('#ead6b0',C.sz)+'<b>'+C.n+'</b><small>'+C.ml+' ml</small></button>'}).join('')+'</div><div class="stepNote" style="padding:6px 4px 0;font-size:11.5px">'+(guest&&guest.cup?'Khách muốn <b>'+CUPS[guest.cup].n.toLowerCase()+'</b>. ':'Khách không yêu cầu cỡ ly, cỡ nào cũng được. ')+'Cỡ ly không đổi vị trà, chỉ đổi lượng lá cần đong: ly lớn cần nhiều lá hơn nhưng được thưởng thêm xu, chén nhỏ ít lá và ít xu hơn.</div>';
+ if(st==='cup')h='<div class="cups">'+['s','m','l'].map(k=>{const C=CUPS[k];return '<button class="cupc'+(sel.cup===k?' sel':'')+'" data-cup="'+k+'">'+cupSVG('#ead6b0',C.sz)+'<b>'+C.n+'</b><small>'+C.ml+' ml</small></button>'}).join('')+'</div>';
  else if(st==='tea'){
   h='<div class="chips">'+Object.keys(BASES).map(k=>{const B=BASES[k],lock=B.lv>l;return '<button class="chip'+(sel.base===k?' sel':'')+(lock?' lock dis':'')+'" data-b="'+k+'"><span class="em">'+B.e+'</span>'+(lock?'Cấp '+B.lv:B.n+'<span class="tg2">'+chipTags(B)+'</span>')+'</button>'}).join('')+'</div>';
-  if(sel.base)h+='<div class="dose"><button data-dose="-1" aria-label="Bớt">−</button><div class="dv"><b>🥄 '+bw.dose+' thìa</b><small>'+(hintOn()?'gợi ý '+idealDoseNow()+' thìa cho '+CUPS[sel.cup||'m'].n.toLowerCase():'1 thìa ≈ 1g lá trà')+'</small></div><button data-dose="1" aria-label="Thêm">+</button></div>';
-  else h+='<div class="stepNote">Chạm vào một loại lá trà ↑</div>';
-  if(hintOn()||tipOn)h+='<div class="stepNote tp">'+srcLine()+'</div>'}
- else if(st==='heat')h='<div class="chips" id="waters">'+Object.keys(WATERS).map(k=>{const w=WATERS[k],lock=w.lv>l,nr=w.rain&&!NIGHT.rain;return '<button class="chip'+((sel.water||'suoi')===k?' sel':'')+(lock||nr?' lock dis':'')+'" data-w="'+k+'"><span class="em">'+w.e+'</span>'+(lock?'Cấp '+w.lv:nr?'Khi mưa':w.n)+'</button>'}).join('')+'</div><div class="gauge" id="gg"><div class="f"></div><div class="z"></div><div class="v"></div></div><div class="stepNote" id="sn" style="padding:2px 0"></div>';
- else if(st==='steep')h='<div class="gauge st" id="gg"><div class="f"></div><div class="z"></div><div class="v"></div></div><div class="stepNote" id="sn"></div>';
- else if(st==='add')h='<div class="chips">'+Object.keys(INGS).map(k=>{const I=INGS[k],lock=I.lv>l,on=sel.ings.includes(k);return '<button class="chip'+(on?' sel':'')+(lock?' lock dis':'')+'" data-i="'+k+'"><span class="em">'+I.e+'</span>'+(lock?'Cấp '+I.lv:I.n+'<span class="tg2">'+chipTags(I)+'</span>')+'</button>'}).join('')+'</div><div class="stepNote" style="padding:2px 0">Chọn tối đa 2 · hoặc rót luôn nếu không cần</div>'+((hintOn()||tipOn)?'<div class="stepNote tp">'+srcLine()+'</div>':'');
- else h='<div class="stepNote">Giữ nút cam để rót, thả khi vào vùng xanh</div>';
+  h+=sel.base?'<div class="dose"><button data-dose="-1" aria-label="Bớt">−</button><div class="dv"><b>🥄 '+bw.dose+' thìa</b><small>'+(hintOn()?'gợi ý '+idealDoseNow()+' thìa':'1 thìa ≈ 1 g lá trà')+'</small></div><button data-dose="1" aria-label="Thêm">+</button></div>':'<div class="stepNote">Chạm vào một loại lá trà ↑</div>'}
+ else if(st==='heat')h='<div class="chips" id="waters">'+Object.keys(WATERS).map(k=>{const w=WATERS[k],lock=w.lv>l,nr=w.rain&&!NIGHT.rain;return '<button class="chip'+((sel.water||'suoi')===k?' sel':'')+(lock||nr?' lock dis':'')+'" data-w="'+k+'"><span class="em">'+w.e+'</span>'+(lock?'Cấp '+w.lv:nr?'Khi mưa':w.n)+'</button>'}).join('')+'</div><div class="gauge" id="gg"><div class="f"></div><div class="z"></div><div class="mk"></div><div class="v"></div></div><div class="flameRow"><span>🔥</span><input type="range" id="flame" min="0" max="100" value="'+(bw.flame||0)+'" aria-label="Ngọn lửa"><span style="font-size:20px">🔥</span></div>';
+ else if(st==='steep')h='<div class="steepRow"><div class="ring"><svg viewBox="0 0 100 100"><circle class="rbg" cx="50" cy="50" r="42"/><circle id="rzn" class="rzn" cx="50" cy="50" r="42" stroke-dasharray="0 264"/><circle id="rmk" class="rmk" cx="50" cy="50" r="42" stroke-dasharray="0 264" style="display:none"/><circle id="rpg" class="rpg" cx="50" cy="50" r="42" stroke-dasharray="264" stroke-dashoffset="264"/></svg><div class="rc"><b id="rt">0.0</b><small>phút</small></div></div><div class="sniffCol"><button id="sniff">👃 Giữ để ngửi hương</button><div id="aroma">Mở nắp ngửi để biết trà đã ra hương chưa. Mở nắp lâu thì trà ủ chậm lại.</div></div></div>';
+ else if(st==='add')h='<div class="chips">'+Object.keys(INGS).map(k=>{const I=INGS[k],lock=I.lv>l,on=sel.ings.includes(k);return '<button class="chip'+(on?' sel':'')+(lock?' lock dis':'')+'" data-i="'+k+'"><span class="em">'+I.e+'</span>'+(lock?'Cấp '+I.lv:I.n+'<span class="tg2">'+chipTags(I)+'</span>')+'</button>'}).join('')+'</div>';
+ else h='<div class="pv" id="pv"></div>';
  $('stepBody').innerHTML=h;const ch=document.querySelector('#stepBody .chips');if(ch)ch.scrollLeft=sc;
- updCup()}
+ updPourVis();updCup()}
 function updCup(){const t=sel.base?teaOf(sel.base,sel.ings):null;let col=t?t.col:'#5a4a56';if(t&&bw.stage==='steep'&&bw.steeping)col=mixCol(col,Math.min(1,.2+bw.s/9));else if(t&&bw.stage==='heat')col=mixCol(col,.18);$('cupBox').innerHTML=cupSVG(col,64);
- setPourUI();updTaste()}
+ updTaste();setPourUI()}
 function srcLine(){const g=guest;if(!g||g.hideTags||!g.want)return '';
  const ps=g.want.map(w=>{const arr=[];for(const k in BASES)if(BASES[k].lv<=lvl()&&(BASES[k].tags[w]||0)>0)arr.push([BASES[k].n,BASES[k].tags[w]]);for(const k in INGS)if(INGS[k].lv<=lvl()&&(INGS[k].tags[w]||0)>0)arr.push([INGS[k].n,INGS[k].tags[w]]);arr.sort((x,y)=>y[1]-x[1]);return 'vị '+TAGN[w]+' có ở '+arr.slice(0,3).map(x=>x[0]).join(', ')});
  return '💡 '+ps.join(' · ')}
@@ -560,92 +591,96 @@ function steepWord(d){return d<-3?'Nước còn trong veo, chưa ra vị':d<-1.3
 function tasteWord(fb){if(!fb||!fb.length)return '';const f=fb[0];return /gắt/.test(f)?'Hơi gắt…':/nhạt/.test(f)?'Hơi nhạt…':/nhiều|chát|đắng/.test(f)?'Hơi đắng chát…':/non|chưa ra/.test(f)?'Chưa ra vị lắm…':/bụi/.test(f)?'Có chút vị bụi…':''}
 function whenFree(fn){if(!$('dlgWrap').hidden)setTimeout(()=>whenFree(fn),500);else fn()}
 function updTaste(){
- const el=$('taste');document.querySelectorAll('#bubble .tg span').forEach(s=>s.classList.remove('ok'));
- if(!guest||guest.state!=='order'){el.innerHTML='';return}
- const g=guest,want=g.want&&!g.hideTags?g.want:[],th=g.th||{};
+ const g=guest;document.querySelectorAll('#bubble .tg span').forEach(s=>s.classList.remove('ok','part','bad'));
+ if(!g||g.state!=='order'){ticketOk=false;return}
+ const want=g.want&&!g.hideTags?g.want:[],th=g.th||{};
  let t=null;
  if(sel.base){t=teaOf(sel.base,sel.ings);const W=WATERS[sel.water||'suoi'];t.cup=sel.cup;for(const k in W.tags)t.tags[k]=(t.tags[k]||0)+W.tags[k]}
+ let allOk=!!t&&(want.length>0);
  document.querySelectorAll('#bubble .tg span.bs').forEach(s=>s.classList.toggle('ok',s.dataset.bs==='b'?sel.base===g.base:sel.cup===g.cup));
- const nd=[];let allOk=!!t;
- for(const w of want){const v=t?(t.tags[w]||0):0,need=th[w]||1,s=!t?'':v>=need?'ok':v>0?'part':'';if(s!=='ok')allOk=false;if(s==='ok'){const sp=document.querySelector('#bubble .tg span[data-t="'+w+'"]');if(sp)sp.classList.add('ok')}
-  nd.push('<b class="nd '+s+'">'+(s==='ok'?'✓ ':'')+(th[w]?'thật ':'')+TAGN[w]+(t?' '+v+(th[w]?'/'+th[w]:''):'')+'</b>')}
- if(g.avoid){const bad=t&&(t.tags[g.avoid]||0)>0;if(bad)allOk=false;nd.push('<b class="nd '+(bad?'bad':'')+'">'+(bad?'✗ ':'')+'không '+TAGN[g.avoid]+'</b>')}
- if(g.base){const ok=sel.base===g.base;if(!ok)allOk=false;nd.push('<b class="nd '+(ok?'ok':sel.base?'bad':'')+'">'+(ok?'✓ ':'')+BASES[g.base].n+'</b>')}
- if(g.cup){const ok=sel.cup===g.cup;nd.push('<b class="nd '+(ok?'ok':sel.cup?'bad':'')+'">'+(ok?'✓ ':'')+CUPS[g.cup].n+'</b>')}
- let h='<div class="need"><span>📝 Khách cần:</span>'+(nd.join('')||'<i>không nói rõ — hãy đọc lời kể</i>')+'</div>';
- if(t){const ks=Object.keys(t.tags).filter(k=>t.tags[k]>0).sort((x,y)=>t.tags[y]-t.tags[x]);h+='<div class="have">Trong ly: '+ks.map(k=>'<b class="'+(want.includes(k)?'want':'')+'">'+TAGN[k]+' '+t.tags[k]+'</b>').join('')+'</div>';
-  if(want.length&&allOk)h+='<div class="okmsg">✓ Đủ vị khách cần. Giờ hãy pha cho thật chuẩn!</div>'}
- el.innerHTML=h}
+ if(g.base&&sel.base!==g.base)allOk=false;
+ for(const w of want){const v=t?(t.tags[w]||0):0,need=th[w]||1,sp=document.querySelector('#bubble .tg span[data-t="'+w+'"]');if(v<need)allOk=false;if(!sp)continue;
+  sp.textContent=(th[w]?'thật ':'')+TAGN[w]+(t?' '+v+(th[w]?'/'+th[w]:''):'');
+  if(t&&v>=need)sp.classList.add('ok');else if(t&&v>0)sp.classList.add('part')}
+ if(g.avoid&&t&&(t.tags[g.avoid]||0)>0){allOk=false;const av=document.querySelector('#bubble .tg span.av');if(av)av.classList.add('bad')}
+ ticketOk=allOk}
 $('stepBody').addEventListener('click',e=>{
  if(!guest||guest.state!=='order')return;
  const cu=e.target.closest('[data-cup]');if(cu){sel.cup=cu.dataset.cup;bw.dose=0;bw.stage='tea';SFX.tap();renderBrew();return}
- const bs=e.target.closest('[data-b]');if(bs){const k=bs.dataset.b;if(BASES[k].lv>lvl()){toast('Mở khóa ở cấp '+BASES[k].lv);return}sel.base=k;SFX.tap();renderBrew();return}
+ const bs=e.target.closest('[data-b]');if(bs){const k=bs.dataset.b;if(BASES[k].lv>lvl()){toast('Mở khóa ở cấp '+BASES[k].lv);return}sel.base=k;SFX.tap();renderBrew();G.met=G.met||{};if(!G.met[k]){G.met[k]=1;save();showTeaIntro(k)}return}
  const ds=e.target.closest('[data-dose]');if(ds){bw.dose=Math.max(0,Math.min(10,bw.dose+(+ds.dataset.dose)));SFX.pop?SFX.pop():SFX.tap();renderBrew();return}
  const wt=e.target.closest('[data-w]');if(wt){const k=wt.dataset.w,W=WATERS[k];if(W.lv>lvl()){toast('Mở khóa ở cấp '+W.lv);return}if(W.rain&&!NIGHT.rain){toast('Chỉ hứng được nước mưa khi trời mưa');return}sel.water=k;SFX.tap();renderBrew();return}
- const ig=e.target.closest('[data-i]');if(ig){const k=ig.dataset.i;if(INGS[k].lv>lvl()){toast('Mở khóa ở cấp '+INGS[k].lv);return}const at=sel.ings.indexOf(k);if(at>=0)sel.ings.splice(at,1);else{if(sel.ings.length>=2)sel.ings.shift();sel.ings.push(k)}SFX.tap();renderBrew()}
+ const ig=e.target.closest('[data-i]');if(ig){const k=ig.dataset.i;if(INGS[k].lv>lvl()){toast('Mở khóa ở cấp '+INGS[k].lv);return}const at=sel.ings.indexOf(k);if(at>=0)sel.ings.splice(at,1);else{if(sel.ings.length>=2)sel.ings.shift();sel.ings.push(k);G.met=G.met||{};if(!G.met['i_'+k]){G.met['i_'+k]=1;save();toast(INGS[k].e+' '+INGS[k].n+' mang vị '+chipTags(INGS[k])+'. Cho vào trà sau khi ủ xong.')}}SFX.tap();renderBrew()}
 });
-$('stepBack').addEventListener('click',()=>{if(bw.heating||bw.steeping||pouring)return;const i=STG.indexOf(bw.stage);if(i<=0)return;const prev=STG[i-1];
+$('stepBody').addEventListener('input',e=>{if(e.target.id==='flame'){bw.flame=+e.target.value;bw.heating=bw.flame>0}});
+function sniffSet(on){if(bw.stage!=='steep')return;bw.sniff=on;const b=$('sniff');if(b)b.classList.toggle('on',on);updGauge()}
+$('stepBody').addEventListener('pointerdown',e=>{if(e.target.closest('#sniff')){e.preventDefault();sniffSet(true)}});
+['pointerup','pointercancel','pointerleave'].forEach(ev=>$('stepBody').addEventListener(ev,e=>{if(bw.sniff)sniffSet(false)}));
+function showTeaIntro(k){const B=BASES[k],e=idealOf(k,[]);
+ const row=(ic,t,tx)=>'<div class="tin"><span class="ri">'+ic+'</span><div><b>'+t+'</b><small>'+tx+'</small></div></div>';
+ dialog('<div style="font-size:38px">'+B.e+'</div><h3>'+B.n+'</h3><p class="rvq" style="margin:2px 0 6px">'+B.k+'</p><p style="text-align:left;font-size:13.5px;line-height:1.45;margin:0 0 6px">'+TSTORY[k]+'</p>'+row('🌡️','Nước','khoảng '+B.t[0]+'–'+B.t[1]+'°C, lúc bọt nước '+heatName(e.t))+row('⏱','Ủ',B.m[0]+'–'+B.m[1]+' phút'+(B.rinse?'. Cần 🫖 tráng trà trước':'. Không cần tráng trà'))+row('🥄','Lượng lá','khoảng '+idealDose(k,'m')+' thìa cho ly vừa')+row('👅','Vị',chipTags(B))+'<p style="font-size:12.5px;color:var(--mut);margin:6px 0 0">'+B.info+'</p>',[{t:'Bắt đầu pha'}])}
+$('stepBack').addEventListener('click',()=>{if(bw.steeping||pouring)return;const i=STG.indexOf(bw.stage);if(i<=0)return;const prev=STG[i-1];
  if(prev==='cup'){bw.dose=0}
- if(prev==='tea'){bw.temp=20}
- if(prev==='heat'){bw.temp=20;bw.s=0;bw.rinsed=false;bw.Q=null}
+ if(prev==='tea'){bw.temp=20;bw.flame=0;bw.heating=false}
+ if(prev==='heat'){bw.temp=20;bw.flame=0;bw.heating=false;bw.s=0;bw.rinsed=false;bw.Q=null}
  if(prev==='steep'){bw.s=0;bw.rinsed=false;bw.Q=null;bw.quick=false}
  bw.stage=prev;SFX.tap();renderBrew()});
-let bw={stage:'cup',temp:20,s:0,heating:false,steeping:false,Q:null,fb:[],quick:false,rinsed:false,dose:0},bwStep=0;
-function resetBrew(){bw={stage:'cup',temp:20,s:0,heating:false,steeping:false,Q:null,fb:[],quick:false,rinsed:false,dose:0};$('pourFill').className='';$('pourFill').style.width='0';$('pour').classList.remove('dn');renderBrew()}
+let bw={stage:'cup',temp:20,s:0,heating:false,steeping:false,Q:null,fb:[],quick:false,rinsed:false,dose:0,flame:0,sniff:false},bwStep=0;
+function resetBrew(){bw={stage:'cup',temp:20,s:0,heating:false,steeping:false,Q:null,fb:[],quick:false,rinsed:false,dose:0,flame:0,sniff:false};$('pour').classList.remove('dn');renderBrew()}
 function mixCol(col,k){const m=col.match(/\d+/g).map(Number),w=[255,244,226];return 'rgb('+m.map((v,i)=>Math.round(w[i]+(v-w[i])*k)).join(',')+')'}
-function updGauge(){const g=$('gg'),sn=$('sn');if(!sel.base)return;const e=idealOf(sel.base,[]);
- if(g){const f=g.querySelector('.f'),z=g.querySelector('.z'),v=g.querySelector('.v');
-  if(bw.stage==='heat'){f.style.width=Math.max(0,(bw.temp-20)/80*100)+'%';v.textContent='🌡️ '+Math.round(bw.temp)+'°C';
-   if(hintOn()){const lo=(e.t-3-20)/80*100,hi=(e.t+3-20)/80*100;z.style.left=lo+'%';z.style.width=(hi-lo)+'%';z.style.display='block'}else z.style.display='none'}
-  else if(bw.stage==='steep'){f.style.width=Math.min(100,bw.s/16*100)+'%';v.textContent='⏱ '+(bw.s/2).toFixed(1)+' phút';
-   if(hintOn()){const lo=(e.s-.7)/16*100,hi=(e.s+.7)/16*100;z.style.left=lo+'%';z.style.width=(hi-lo)+'%';z.style.display='block'}else z.style.display='none'}}
- if(sn){if(bw.stage==='heat')sn.textContent=bw.temp>20?'👀 '+heatWord(bw.temp):'Giữ nút cam để đun. Quan sát bọt nước để biết độ nóng.';
-  else if(bw.stage==='steep')sn.textContent=!bw.steeping?(BASES[sel.base].rinse&&!bw.rinsed?'Trà này cần 🫖 tráng trà trước khi ủ':'Chạm nút cam để bắt đầu ủ, chạm lần nữa để lọc trà'):(lvl()<=5?'👀 '+steepWord(bw.s-e.s):'Nhìn màu nước, ngửi hương… lọc trà lúc vừa ý')}}
+function heatName(T){return T<45?'mới ấm':T<62?'nổi bọt li ti':T<72?'như mắt tôm':T<82?'như mắt cua':T<92?'như mắt cá':T<98?'sủi tăm dày':'sôi bùng'}
+function updGauge(){if(!sel.base)return;const e=idealOf(sel.base,[]),rc=G.recipes[sel.base],g=$('gg');
+ if(g&&bw.stage==='heat'){const f=g.querySelector('.f'),z=g.querySelector('.z'),v=g.querySelector('.v'),mk=g.querySelector('.mk');
+  f.style.width=Math.max(0,(bw.temp-20)/80*100)+'%';v.textContent='🌡️ '+Math.round(bw.temp)+'°C · '+heatName(bw.temp);
+  if(hintOn()){const lo=(e.t-3-20)/80*100,hi=(e.t+3-20)/80*100;z.style.left=lo+'%';z.style.width=(hi-lo)+'%';z.style.display='block'}else z.style.display='none';
+  if(rc){mk.style.left=((rc.t-20)/80*100)+'%';mk.style.display='block'}else mk.style.display='none'}
+ if(bw.stage==='steep'&&$('rpg')){const p=Math.min(1,bw.s/16);$('rpg').setAttribute('stroke-dashoffset',264*(1-p));$('rt').textContent=(bw.s/2).toFixed(1);
+  const zn=$('rzn');if(hintOn()){const lo=(e.s-.7)/16,hi=(e.s+.7)/16;zn.setAttribute('stroke-dasharray',(264*(hi-lo))+' 264');zn.setAttribute('stroke-dashoffset',-264*lo);zn.style.display=''}else zn.style.display='none';
+  const mk=$('rmk');if(rc){mk.setAttribute('stroke-dasharray','3 264');mk.setAttribute('stroke-dashoffset',-264*(rc.s/16)+1.5);mk.style.display=''}else mk.style.display='none';
+  if(bw.sniff&&$('aroma'))$('aroma').textContent=bw.steeping?'👃 '+steepWord(bw.s-e.s):'👃 Chưa ủ nên chưa có hương'}}
 function setPourUI(){
  const ready=guest&&guest.state==='order',st=bw.stage;
- $('pour').disabled=!ready||(st==='cup')||(st==='tea'&&!(sel.base&&bw.dose>0));
+ $('pour').disabled=!ready||(st==='cup')||(st==='tea'&&!(sel.base&&bw.dose>0))||(st==='heat'&&bw.temp<45);
  let tx;
  if(!ready)tx='Đợi khách một chút…';
  else if(st==='cup')tx='Chọn một chiếc ly ↑';
  else if(st==='tea')tx=!sel.base?'Chọn loại trà ↑':bw.dose<1?'Đong lá trà ↑':'Tiếp: đun nước ›';
- else if(st==='heat')tx=bw.temp>20?'🌡️ '+Math.round(bw.temp)+'°C · thả để rót vào ấm':'Giữ để đun nước';
- else if(st==='steep')tx=bw.steeping?'⏱ '+(bw.s/2).toFixed(1)+' phút · chạm để lọc trà':(sel.base&&BASES[sel.base].rinse&&!bw.rinsed?'Chạm để ủ (chưa tráng trà!)':'Chạm để bắt đầu ủ');
+ else if(st==='heat')tx=bw.temp<45?'Kéo thanh lửa để đun':'Nhấc ấm khỏi bếp ('+Math.round(bw.temp)+'°C) ✓';
+ else if(st==='steep')tx=bw.steeping?'⏱ '+(bw.s/2).toFixed(1)+' phút · lọc trà':'Rót nước vào ấm và ủ';
  else if(st==='add')tx=sel.ings.length?'Tiếp: rót trà ›':'Rót luôn, không thêm vị ›';
- else tx='Giữ để rót trà';
+ else tx='Giữ để rót nghiêng ấm';
  $('pourTxt').textContent=tx;
- $('zone').style.display=st==='pour'?'':'none';
  $('rinse').hidden=!(ready&&st==='steep'&&!bw.steeping&&sel.base&&BASES[sel.base].rinse&&!bw.rinsed);
- $('quick').hidden=!(ready&&st==='tea'&&sel.base&&sel.cup&&G.recipes[sel.base]&&bw.dose<1);
- $('stepBack').hidden=!ready||st==='cup'||bw.heating||bw.steeping||pouring;
- $('hintLine').textContent=ready&&!(guest.story&&storyHintOn(guest))?brewHint():$('hintLine').textContent;
+ $('stepBack').hidden=!ready||st==='cup'||bw.steeping||pouring;
+ $('stepHint').textContent=ready?stepHintText():'';
+ $('hintLine').textContent=ready&&guest.story&&storyHintOn(guest)?'✨ Chạm vào những chi tiết đang lấp lánh để quan sát':'';
  updGauge()}
-function brewHint(){
- const st=bw.stage,B=sel.base?BASES[sel.base]:null,log=sel.base?G.tryLog[sel.base]:null,H=hintOn();
- if(st==='cup')return G.served<3?'Bước 1: lấy một chiếc ly. Ly to cần nhiều lá trà và nước hơn':'';
- if(st==='tea'){if(!B)return G.served<3?'Bước 2: chọn loại lá trà':'';return H?'📖 '+B.n+' · khoảng '+idealDoseNow()+' thìa cho ly này':(log?'Lần trước: '+log:'')}
- if(st==='heat')return H?'📖 '+B.n+' hợp nước '+B.t[0]+'–'+B.t[1]+'°C. Giữ nút để đun, thả khi đủ độ':(log?'Lần trước: '+log:(G.served<8?'Mỗi loại trà hợp một độ nóng riêng':''));
- if(st==='steep')return bw.steeping?'Nhìn màu nước, ngửi hương… chạm để lọc trà lúc vừa ý':(H?'📖 Ủ '+B.m[0]+'–'+B.m[1]+' phút'+(B.rinse&&!bw.rinsed?' · nhớ 🫖 tráng trà trước':''):(log?'Lần trước: '+log:''));
- if(st==='add')return G.served<5?'Thêm tối đa 2 nguyên liệu cho đúng vị khách muốn (xem dòng "Vị trong ly")':'';
- return G.served<3?'Giữ nút và thả ở vùng xanh':''}
+function stepHintText(){
+ const st=bw.stage,B=sel.base?BASES[sel.base]:null,g=guest,H=hintOn(),rc=B&&G.recipes[sel.base];
+ if(st==='cup')return 'Chọn cỡ ly'+(g&&g.cup?' (khách muốn '+CUPS[g.cup].n.toLowerCase()+')':'')+'. Ly lớn cần nhiều lá hơn, được thưởng thêm xu.';
+ if(st==='tea'){if(tipOn&&g&&!g.hideTags&&srcLine())return srcLine();if(ticketOk)return '✓ Đủ vị khách cần. Giờ pha cho thật chuẩn!';return B?(H?'📖 '+B.n+': khoảng '+idealDoseNow()+' thìa cho ly này':'Đong lá trà bằng nút − và +'):'Chọn lá trà mang vị khách cần (xem chữ nhỏ dưới tên)'}
+ if(st==='heat')return 'Kéo thanh lửa, nhìn bọt nước rồi nhấc ấm khi đủ độ.'+(H?' '+B.n+' hợp '+B.t[0]+'–'+B.t[1]+'°C.':'')+(rc?' Vạch vàng 📜 là công thức của bạn.':'');
+ if(st==='steep')return (bw.steeping?'Giữ 👃 để ngửi hương, lọc trà lúc vừa ý.':(B.rinse&&!bw.rinsed?'Trà này cần tráng trước: bấm 🫖.':'Bấm nút cam để rót nước vào ấm và ủ.'))+(H?' Ủ '+B.m[0]+'–'+B.m[1]+' phút.':'')+(rc?' Vạch vàng 📜 là công thức của bạn.':'');
+ if(st==='add'){if(tipOn&&g&&!g.hideTags&&srcLine())return srcLine();if(ticketOk)return '✓ Đủ vị rồi. Rót trà thôi!';return 'Thêm tối đa 2 nguyên liệu, hoặc rót luôn.'}
+ return 'Giữ để rót, thả khi nước chạm vạch xanh.'}
 function actDown(){auInit();if(!guest||guest.state!=='order')return;const st=bw.stage;
  if(st==='cup')return;
  if(st==='tea'){if(sel.base&&bw.dose>0){bw.stage='heat';SFX.tap();renderBrew()}return}
  if(!sel.base)return;
- if(st==='heat'){if(bw.heating)return;bw.heating=true;$('pourFill').className='heat';$('pour').classList.add('dn');SFX.tap();setPourUI()}
- else if(st==='steep'){if(!bw.steeping){bw.steeping=true;bw.s=0;$('pourFill').className='steep';SFX.tap()}else finishSteep();setPourUI()}
+ if(st==='heat')finishHeat();
+ else if(st==='steep'){if(!bw.steeping){bw.steeping=true;bw.s=0;SFX.ding();toast('🫖 Đã rót nước và đậy nắp')}else finishSteep();setPourUI()}
  else if(st==='add'){bw.stage='pour';SFX.tap();renderBrew()}
  else if(st==='pour'){pourDown();setPourUI()}}
-function actUp(){if(bw.stage==='heat'&&bw.heating){bw.heating=false;$('pour').classList.remove('dn');finishHeat()}else if(bw.stage==='pour')pourUp()}
+function actUp(){if(bw.stage==='pour')pourUp()}
 function finishHeat(){
  if(bw.temp<45){toast('Nước còn nguội lắm, đun thêm chút nữa');setPourUI();return}
- bw.stage='steep';$('pourFill').className='';$('pourFill').style.width='0';SFX.ding();renderBrew()}
+ bw.heating=false;bw.flame=0;bw.stage='steep';SFX.ding();renderBrew()}
 function finishSteep(){
- bw.steeping=false;const r=brewQ(sel.base,sel.ings,bw.temp,bw.s,bw.rinsed,bw.dose-idealDoseNow());bw.Q=r.Q;bw.fb=r.fb;bw.parts=r;bw.stage='add';$('pourFill').className='';$('pourFill').style.width='0';
+ bw.steeping=false;bw.sniff=false;const r=brewQ(sel.base,sel.ings,bw.temp,bw.s,bw.rinsed,bw.dose-idealDoseNow());bw.Q=r.Q;bw.fb=r.fb;bw.parts=r;bw.stage='add';
  SFX.ding();toast(r.Q>=.88?'✨ Hương thơm dậy lên, thật hoàn hảo!':r.Q>=.6?'🍵 Trà đã ra vị. Thêm vị rồi rót nhé!':'🍵 Hương hơi lạ… nhưng cứ tiếp tục nhé');
  renderBrew()}
 $('rinse').addEventListener('click',()=>{if(bw.stage!=='steep'||bw.rinsed)return;bw.rinsed=true;SFX.ding();toast('🫖 Tráng trà xong: lá nở ra, bớt bụi');renderBrew()});
-$('tip').addEventListener('click',()=>{tipOn=!tipOn;SFX.tap();toast(tipOn?'💡 Bật gợi ý nguyên liệu':'Đã tắt gợi ý');renderBrew()});
-$('quick').addEventListener('click',()=>{const rc=G.recipes[sel.base];if(!rc||!sel.cup)return;bw.temp=rc.t;bw.s=rc.s;bw.dose=idealDoseNow();bw.rinsed=true;bw.Q=.8;bw.quick=true;bw.stage='add';SFX.tap();toast('⚡ Pha nhanh theo công thức đã nhớ');renderBrew()});
+$('tip').addEventListener('click',()=>{tipOn=!tipOn;SFX.tap();toast(tipOn?'💡 Bật gợi ý nguyên liệu':'Đã tắt gợi ý');setPourUI()});
 let pouring=false,prog=0;let ZONE=[.6,.85];
 $('zone').style.left=ZONE[0]*100+'%';$('zone').style.width=(ZONE[1]-ZONE[0])*100+'%';
 function pourDown(){auInit();if(!guest||guest.state!=='order'||!sel.base||pouring)return;pouring=true;prog=0;$('pour').classList.add('dn');pourStart()}
@@ -732,7 +767,7 @@ $('bMusic').onclick=()=>{auInit();setMusic(!G.music)};
 function renderSheet(){
  const B=$('sheetBody');let h='';
  if(sheet==='book'){
-  h+='<div class="sec">📖 Kiến thức pha trà</div>'+Object.keys(BASES).map(k=>{const B=BASES[k],lock=B.lv>lvl();return '<div class="card'+(lock?' dim':'')+'"><div class="r"><div class="big">'+B.e+'</div><div class="t"><b>'+B.n+'</b><small>'+(lock?'Mở khóa ở cấp '+B.lv:B.k+'<br>🌡️ '+B.t[0]+'–'+B.t[1]+'°C · ⏱ '+B.m[0]+'–'+B.m[1]+' phút'+(B.rinse?' · 🫖 tráng trà':'')+'<br>'+B.info)+'</small></div></div></div>'}).join('')+'<div class="sec">Các vị đã pha</div>';
+  h+='<div class="sec">📖 Kiến thức pha trà</div>'+Object.keys(BASES).map(k=>{const B=BASES[k],lock=B.lv>lvl();return '<div class="card'+(lock?' dim':'')+'"><div class="r"><div class="big">'+B.e+'</div><div class="t"><b>'+B.n+'</b><small>'+(lock?'Mở khóa ở cấp '+B.lv:B.k+'<br>🌡️ '+B.t[0]+'–'+B.t[1]+'°C · ⏱ '+B.m[0]+'–'+B.m[1]+' phút'+(B.rinse?' · 🫖 tráng trà':'')+'<br>'+B.info+(G.recipes[k]?'<br>📜 Công thức của bạn: '+G.recipes[k].t+'°C · ủ '+(G.recipes[k].s/2)+' phút':''))+'</small></div></div></div>'}).join('')+'<div class="sec">Các vị đã pha</div>';
   const keys=Object.keys(G.book);h+='<p style="margin:0 0 10px;color:var(--mut);font-size:13px">Đã khám phá <b style="color:var(--amber)">'+keys.length+'</b> / '+totalTeas()+' vị trà. Thử kết hợp lá trà với 1-2 nguyên liệu để tìm vị mới!</p>';
   if(!keys.length)h+='<div class="card dim">Chưa có vị trà nào. Hãy pha ly trà đầu tiên!</div>';
   h+='<div class="grid">'+keys.slice().reverse().map(k=>{const p=k.split('|'),t=teaOf(p[0],p[1]?p[1].split(','):[]);return '<button class="tile" data-act="tea" data-k="'+k+'">'+cupSVG(t.col,60)+'<em>×'+G.book[k]+'</em></button>'}).join('')+'</div>';
@@ -864,6 +899,7 @@ function draw(t,dt){
  // ấm trà
  {const px=W*.22,py=base;ctx.fillStyle='#3d8f8a';ctx.beginPath();ctx.ellipse(px,py-16,22,17,0,0,6.3);ctx.fill();ctx.fillStyle='#4fb3ab';ctx.beginPath();ctx.ellipse(px-6,py-22,10,6,-.4,0,6.3);ctx.fill();ctx.fillStyle='#2d6f6a';ctx.fillRect(px-16,py-4,32,5);ctx.fillRect(px-8,py-35,16,5);ctx.beginPath();ctx.arc(px,py-37,4,0,6.3);ctx.fill();ctx.strokeStyle='#3d8f8a';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(px+19,py-20);ctx.quadraticCurveTo(px+38,py-34,px+34,py-40);ctx.stroke();ctx.beginPath();ctx.arc(px-22,py-18,9,1.6,4.7);ctx.stroke();
   if(guest&&(guest.state==='order'||pouring)&&Math.random()<.35)steam.push({x:px+34+Math.random()*3,y:py-42,l:1.6,a:1});}
+ if(guest&&bw.stage==='heat'&&(bw.flame||0)>0){ctx.save();ctx.globalAlpha=.95;ctx.textAlign='center';ctx.font=Math.round(14+bw.flame*.22)+'px '+EMO;ctx.fillText('🔥',W*.22,base+4);ctx.restore()}
  // ly
  {const cx2=W/2,cy=base;let lift=0,fade=1;if(guest&&guest.state==='serve'){const k=Math.min(1,guest.t/1.0);lift=Math.sin(k*Math.PI/2)*sz*.42;fade=1-Math.max(0,(k-.8)*5)}else if(guest&&(guest.state==='react'||guest.state==='out')){fade=0}
   if(fade>0){ctx.save();ctx.globalAlpha=fade;ctx.translate(cx2,cy-lift);const tea=guest&&guest.tea&&guest.state==='serve'?guest.tea:(sel.base?teaOf(sel.base,sel.ings):null);
@@ -1032,9 +1068,9 @@ $('sheetBody').addEventListener('input',e=>{const id=e.target.dataset&&e.target.
 let nextAt=1.2,lastT=performance.now(),gT=0;
 function frame(now){
  requestAnimationFrame(frame);const dt=Math.min(.05,(now-lastT)/1000);lastT=now;const t=now/1000;
- if(pouring){prog+=dt/(guest&&guest.speed||2.2);if(prog>=1){prog=1;pouring=false;$('pour').classList.remove('dn');pourStop();$('pourFill').style.width='100%';finishPour()}else $('pourFill').style.width=prog*100+'%'}
- if(bw.heating&&guest&&guest.state==='order'){bw.temp=Math.min(100,bw.temp+(16+(bw.temp-20)*.05)*dt);$('pourFill').style.width=((bw.temp-20)/80*100)+'%';if(Math.random()<.5)steam.push({x:W*.22+34,y:H*.74-42,l:1.4,a:1});if(t-bwStep>.22){bwStep=t;tone(300+bw.temp*5,.09,'sine',.03)}setPourUI();if(bw.temp>=100){bw.heating=false;$('pour').classList.remove('dn');toast('Nước sôi rồi!');finishHeat()}}
- if(bw.steeping&&guest&&guest.state==='order'){bw.s+=dt;$('pourFill').style.width=Math.min(100,bw.s/16*100)+'%';updGauge();if(Math.floor(bw.s*4)!==Math.floor((bw.s-dt)*4)){updCup();setPourUI()}if(bw.s>=22){toast('Ủ quá lâu rồi!');finishSteep()}}
+ if(pouring){prog+=dt/(guest&&guest.speed||2.2)*(.7+.9*prog);if(prog>=1){prog=1;pouring=false;$('pour').classList.remove('dn');pourStop();updPourVis();finishPour()}else updPourVis()}
+ if(bw.stage==='heat'&&guest&&guest.state==='order'){const fl=(bw.flame||0)/100,ot=bw.temp;bw.temp=Math.max(20,Math.min(100,bw.temp+((fl>0?(1.5+fl*16):0)-(bw.temp-20)*.012)*dt));if(fl>0&&Math.random()<.15+fl*.5)steam.push({x:W*.22+34,y:H*.74-42,l:1.4,a:1});if(fl>0&&t-bwStep>.22){bwStep=t;tone(300+bw.temp*5,.09,'sine',.03)}if(ot<100&&bw.temp>=100)toast('Nước sôi bùng rồi!');setPourUI()}
+ if(bw.steeping&&guest&&guest.state==='order'){bw.s+=dt*(bw.sniff?.4:1);updGauge();if(Math.floor(bw.s*4)!==Math.floor((bw.s-dt)*4)){updCup();setPourUI()}if(bw.s>=22){toast('Ủ quá lâu rồi!');finishSteep()}}
  if(bk){bk.t+=dt;const f=bk.t/bk.dur;$('ovenFill').style.width=Math.min(100,f*100)+'%';$('ovenFill').style.background=f<.4?'#e8c58a':f<bk.z0?'#e8a04a':f<=bk.z0+.22?'#ffd36b':'#5a3a2a';if(f>=1.15)finishBake(1)}
  if(!guest&&t>nextAt&&G.name){guest=makeGuest();updCup()}
  draw(t,dt);
@@ -1043,7 +1079,7 @@ function frame(now){
   const hl=$('hintLine');
   if(guest&&guest.story&&storyHintOn(guest))hl.textContent='✨ Chạm vào những chi tiết đang lấp lánh để quan sát';
   else if(!guest||guest.state==='in')hl.textContent=guest?'':'Khách sắp tới…';
-  else if(guest.state==='order')hl.textContent=brewHint();
+  else if(guest.state==='order')hl.textContent='';
   else hl.textContent='';
   if(Math.random()<.08)save()}
 }
