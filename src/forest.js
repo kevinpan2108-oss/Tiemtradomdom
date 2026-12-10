@@ -80,12 +80,15 @@ const finishServeBeforeMemory = finishServe;
 finishServe = function() {
   const visitedGuest = guest;
   const tea = visitedGuest && visitedGuest.tea;
-  const stars = visitedGuest && tea ? scoreTea(visitedGuest, tea) : 0;
+  let stars = 0;
   const favorite = !!(visitedGuest && tea && FAV[visitedGuest.sp.id] === tea.key);
 
   finishServeBeforeMemory();
 
-  if (visitedGuest && tea) rememberGuestVisit(visitedGuest, tea, stars, favorite);
+  if (visitedGuest && tea) {
+    stars = visitedGuest.sat != null ? visitedGuest.sat : scoreTea(visitedGuest, tea);
+    rememberGuestVisit(visitedGuest, tea, stars, favorite);
+  }
 };
 
 function renderGuestMemoryJournal() {
@@ -185,8 +188,8 @@ renderSheet = function() {
 
   renderBeforeForest();
 
-  if (currentSheet === 'friends') {
-    $('sheetBody').insertAdjacentHTML('afterbegin', renderGuestMemoryJournal());
+  if (currentSheet === 'friends' && frTab === 'fr') {
+    $('sheetBody').insertAdjacentHTML('beforeend', renderGuestMemoryJournal());
   }
 
   if (currentSheet === 'settings') {

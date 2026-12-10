@@ -4,7 +4,7 @@
 set -eu
 cd "$(dirname "$0")"
 
-MODULES="b.js c.js story.js forest.js"
+MODULES="b.js c.js story.js forest.js life.js"
 
 for m in $MODULES; do
   [ -f "src/$m" ] || { echo "Thiếu module src/$m" >&2; exit 1; }
