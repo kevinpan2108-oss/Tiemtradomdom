@@ -178,7 +178,7 @@ const rnd=a=>a[Math.floor(Math.random()*a.length)];
 function fresh(){return{recipes:{},tryLog:{},story:{},dq:null,riddles:{},pastry:{},name:'',coins:60,served:0,perfect:0,hearts:{},read:{},book:{},stock:{mat:3,que:3},decor:[],plots:[],lastDaily:'',streak:0,mailSeen:0,music:true,first:false,fireflies:0,seen:[]}}
 let G=fresh();
 try{const s=localStorage.getItem(GKEY);if(s)G=Object.assign(fresh(),JSON.parse(s))}catch(e){}
-G.story=G.story||{};G.recipes=G.recipes||{};G.tryLog=G.tryLog||{};
+G.story=G.story||{};G.mastery=G.mastery||{};G.recipes=G.recipes||{};G.tryLog=G.tryLog||{};
 let saveT=0;function save(){try{localStorage.setItem(GKEY,JSON.stringify(G))}catch(e){}}
 function lvl(){let l=1;for(let i=0;i<LEVELS.length;i++)if(G.served>=LEVELS[i])l=i+1;return l}
 function amb(){return G.decor.reduce((s,id)=>s+DECOR.find(d=>d.id===id).amb,0)}
